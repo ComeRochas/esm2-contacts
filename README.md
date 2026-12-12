@@ -1,8 +1,10 @@
 # ESM-2 • Taille du modèle, profondeur et prédiction de contacts
 
-**Projet LLM, M2 IASD.** Deux expériences sur les cartes d’attention de quatre modèles ESM-2 gelés. L’expérience 1 reprend la méthode de lecture des contacts de Lin et al. L’expérience 2 mesure ce qu’une couche permet de prédire avec exactement 20 variables. Le dépôt inclut les 140 chaînes, les régressions ajustées et les résultats d’une exécution sur CPU. Les poids ESM-2 sont téléchargés automatiquement au premier usage.
+**Projet LLM, M2 IASD.** Deux expériences sur les cartes d’attention de quatre modèles ESM-2 gelés. L’expérience 1 reprend la méthode de lecture des contacts de Lin et al. L’expérience 2 mesure ce qu’une couche permet de prédire avec exactement 20 variables. Le dépôt inclut les 140 chaînes initiales, les régressions ajustées et les résultats sur les 100 chaînes de test puis sur 200 autres chaînes. Les poids ESM-2 sont téléchargés automatiquement au premier usage.
 
-[Résultats et figures](reference/README.md) · [Méthode](METHOD.md) · [Notebook](notebooks/ESM2_colab.ipynb) · [Article](https://doi.org/10.1126/science.ade2574)
+[Rapport PDF](rapport/rapport.pdf) · [LaTeX](rapport/rapport.latex) · [Résultats et figures](reference/README.md) · [Méthode](METHOD.md) · [Notebook](notebooks/ESM2_colab.ipynb) · [Article](https://doi.org/10.1126/science.ade2574)
+
+Sur le test initial, la précision à longue portée passe de **13,54 % à 38,50 %** entre 8 et 650 M de paramètres. À nombre de variables fixé, elle progresse de **13,71 % à 33,47 %**. Les profils irréguliers des couches se retrouvent sur les 200 chaînes supplémentaires.
 
 ## Lancement local
 
@@ -83,7 +85,7 @@ Augmenter `--train` est possible. La sélection fixe d’abord le test et la val
 
 ## Contrôle de la stabilité des profils
 
-Après la première analyse, nous avons testé les 85 sondes déjà ajustées sur 200 nouvelles chaînes, sans changer l’entraînement ni la validation. Le [résumé](reference/extension/summary.csv) distingue le test initial de 100 chaînes, les 200 nouvelles chaînes et leur réunion. Le fichier [profiles.csv](reference/extension/profiles.csv) donne les résultats par couche. Les colonnes de précision et les écarts sont exprimés de 0 à 1. Les [groupes](reference/extension/groups.csv) décrivent les deux topologies les plus fréquentes du test initial et les 48 autres chaînes.
+Après la première analyse, nous avons testé les 85 sondes déjà ajustées sur 200 nouvelles chaînes, sans changer l’entraînement ni la validation. Le [résumé](reference/extension/summary.csv) distingue le test initial de 100 chaînes, les 200 nouvelles chaînes et leur réunion. Le fichier [profiles.csv](reference/extension/profiles.csv) donne les résultats par couche. Multiplier les précisions par 100 pour lire des pourcentages et les écarts par 100 pour lire des points de pourcentage. Les [groupes](reference/extension/groups.csv) décrivent les deux topologies les plus fréquentes du test initial et les 48 autres chaînes.
 
 Recalculer les tableaux avec les prédictions fournies ne demande aucun téléchargement.
 
@@ -99,6 +101,18 @@ python -m experiments.experiment_2.extend_test
 python -m evaluation.robustness --extra runs/extension --out runs/recomputed
 ```
 
+## Rapport
+
+Le [rapport de quatre pages](rapport/rapport.pdf) est fourni avec un [source LaTeX autonome](rapport/rapport.latex). Les coordonnées des deux figures vectorielles sont intégrées au source. Pour compiler, utiliser XeLaTeX avec une installation TeX Live récente incluant TikZ et Unicode Math.
+
+```bash
+cd rapport
+xelatex rapport.latex
+xelatex rapport.latex
+```
+
+La commande facultative `python rapport/actualiser.py`, lancée depuis la racine avec Python 3.10 ou plus récent, régénère les coordonnées des graphiques dans le source à partir des CSV de référence. Elle conserve le texte du rapport.
+
 ## Organisation
 
 | Dossier | Responsabilité |
@@ -110,6 +124,7 @@ python -m evaluation.robustness --extra runs/extension --out runs/recomputed
 | [experiments/pipeline.py](experiments/pipeline.py) | Exécution commune, phases d’entraînement, validation et test, sauvegarde des poids |
 | [evaluation](evaluation/) | P@L, référence aléatoire, comparaisons appariées, intervalles et export |
 | [reference](reference/) | Résultats réels fournis, coefficients, temps, figures et interprétation |
+| [rapport](rapport/) | Rapport PDF, source LaTeX et génération des figures à partir des CSV |
 | [tests](tests/) | Tests numériques et exécution des trois modes sur un petit ESM local |
 
 ## Tests
@@ -122,4 +137,4 @@ python -m pytest -q
 
 Les tests unitaires fonctionnent sans réseau. Le contrôle d’intégration sur le véritable 8 M est ignoré si le modèle n’est pas en cache. Les tests qui utilisent des poids aléatoires servent uniquement à valider le logiciel et ne contribuent à aucun résultat scientifique.
 
-**Usage de l’IA.** Un assistant IA a aidé à concevoir le protocole, écrire, exécuter et tester le code, puis produire les figures et cette documentation. Les consignes du cours demandent une section dédiée dans le rapport. La compléter avec l’usage réel de l’équipe.
+**Usage de l’IA.** Un assistant IA a aidé à concevoir le protocole, écrire, exécuter et tester le code, puis produire les figures et cette documentation. La section dédiée du rapport décrit ces contributions.

@@ -32,6 +32,20 @@ La validation choisit la dernière couche dans les quatre modèles. C’est le c
 - Le jeu de validation est différent du test. À 650 M, les scores de validation sont de 23,27 % pour toutes les couches et de 24,03 % pour la dernière seule. La supériorité de la combinaison varie donc selon l’échantillon. Les résultats décrivent les chaînes testées, avec les sondes ajustées sur les mêmes 20 chaînes d’entraînement.
 - La mesure porte sur des coefficients appliqués à des cartes d’attention corrigées. Le modèle a appris sur des séquences. Seules les sondes reçoivent les étiquettes de contact. Ce protocole ne mesure ni la précision 3D d’ESMFold ni l’effet causal de la taille à budget d’apprentissage constant.
 
+## Vérification sur 200 chaînes supplémentaires
+
+Les 85 sondes ont été appliquées aux 200 chaînes suivantes du même tirage déterministe. Aucun coefficient ni choix de couche n’a changé. Ces chaînes supplémentaires sont distinctes des 100 premières et peuvent partager des topologies avec elles.
+
+| Test | 150 M, couches 18 → 19 | 650 M, couches 27 → 29 | 650 M, toutes couches | 650 M, dernière couche |
+|---|---:|---:|---:|---:|
+| 100 initiales | 11,81 → 5,70 % | 24,43 → 18,68 % | 38,50 % | 33,47 % |
+| 200 nouvelles | 11,98 → 5,69 % | 25,46 → 18,63 % | 38,16 % | 33,39 % |
+| 300 réunies | 11,92 → 5,69 % | 25,12 → 18,65 % | 38,28 % | 33,41 % |
+
+Le nombre de chaînes augmente et les creux persistent. Sur les 300 chaînes, le gain au 650 M atteint 4,86 points avant arrondi des deux précisions. L’intervalle à 95 % par chaîne va de +4,33 à +5,44 points. Par groupes de topologies, il va de +1,99 à +6,82 points. Les trois populations ont respectivement 29, 40 et 52 groupes.
+
+[Profils par couche](extension/profiles.csv) · [Moyennes et écarts appariés](extension/summary.csv) · [Deux topologies les plus fréquentes](extension/groups.csv) · [Rapport](../rapport/rapport.pdf)
+
 ## Retrouver les données d’une figure
 
 | Fichier | Contenu |
