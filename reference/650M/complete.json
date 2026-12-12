@@ -1,0 +1,26 @@
+{
+  "model": "650M",
+  "source": "biohub/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "layers": 33,
+  "heads": 20,
+  "reference_chain": "2e7k.A",
+  "reference_max_abs_error": 4.172325134277344e-07,
+  "n_pairs": 297944,
+  "n_positive": 5661,
+  "selected_layer": 33,
+  "device": "cpu",
+  "gpu": null,
+  "gpu_peak_allocated_gib": null,
+  "process_peak_rss_gib": 7.034412384033203,
+  "seconds": {
+    "fetch_verify": 2.016,
+    "load_and_check": 1.631,
+    "train_features": 24.398,
+    "fit_global": 13.551,
+    "fit_layers": 17.095,
+    "validation": 23.307,
+    "test": 113.584
+  },
+  "total_seconds": 195.583
+}

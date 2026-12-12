@@ -15,3 +15,10 @@ slurm-*.out
 *.pt
 *.safetensors
 esm2-results.zip
+rapport/*.aux
+rapport/*.log
+rapport/*.out
+rapport/*.toc
+rapport/*.synctex.gz
+rapport/*.fdb_latexmk
+rapport/*.fls

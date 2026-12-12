@@ -1,0 +1,26 @@
+{
+  "model": "150M",
+  "source": "biohub/esm2_t30_150M_UR50D",
+  "revision": "a695f6045e2e32885fa60af20c13cb35398ce30c",
+  "layers": 30,
+  "heads": 20,
+  "reference_chain": "2e7k.A",
+  "reference_max_abs_error": 3.5762786865234375e-07,
+  "n_pairs": 297944,
+  "n_positive": 5661,
+  "selected_layer": 30,
+  "device": "cpu",
+  "gpu": null,
+  "gpu_peak_allocated_gib": null,
+  "process_peak_rss_gib": 6.53753662109375,
+  "seconds": {
+    "fetch_verify": 0.637,
+    "load_and_check": 0.586,
+    "train_features": 9.032,
+    "fit_global": 14.255,
+    "fit_layers": 14.497,
+    "validation": 8.429,
+    "test": 38.587
+  },
+  "total_seconds": 86.023
+}

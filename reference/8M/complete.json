@@ -1,0 +1,26 @@
+{
+  "model": "8M",
+  "source": "biohub/esm2_t6_8M_UR50D",
+  "revision": "c731040fcd8d73dceaa04b0a8e6329b345b0f5df",
+  "layers": 6,
+  "heads": 20,
+  "reference_chain": "2e7k.A",
+  "reference_max_abs_error": 2.682209014892578e-07,
+  "n_pairs": 297944,
+  "n_positive": 5661,
+  "selected_layer": 6,
+  "device": "cpu",
+  "gpu": null,
+  "gpu_peak_allocated_gib": null,
+  "process_peak_rss_gib": 1.6936836242675781,
+  "seconds": {
+    "fetch_verify": 0.047,
+    "load_and_check": 1.69,
+    "train_features": 1.063,
+    "fit_global": 2.781,
+    "fit_layers": 3.976,
+    "validation": 0.813,
+    "test": 3.717
+  },
+  "total_seconds": 14.087
+}

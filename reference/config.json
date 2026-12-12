@@ -1,0 +1,26 @@
+{
+  "mode": "both",
+  "sample_sha256": "6be30b9e9593050bdcef26e6b03e8ece24721a8689aa6ae1359af3f43c9aa781",
+  "C": 0.15,
+  "seed": 42,
+  "bootstrap": 2000,
+  "threads": 4,
+  "train_separation": 6,
+  "eval_separation": 24,
+  "cutoff_angstrom": 8.0,
+  "counts": {
+    "train": 20,
+    "validation": 20,
+    "test": 100
+  },
+  "sources_sha256": "25d207403ba4d344d6226ddba659398c53bb8c06d499fb9b7a3d0e50f74b5708",
+  "python": "3.12.16",
+  "versions": {
+    "torch": "2.9.1+cpu",
+    "transformers": "4.57.6",
+    "safetensors": "0.8.0",
+    "numpy": "2.3.5",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  }
+}

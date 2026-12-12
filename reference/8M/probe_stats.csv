@@ -1,0 +1,8 @@
+probe,features,active,iterations
+all,120,20,17
+layer_1,20,8,12
+layer_2,20,7,32
+layer_3,20,8,14
+layer_4,20,11,14
+layer_5,20,11,14
+layer_6,20,11,16

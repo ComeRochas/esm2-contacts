@@ -1,0 +1,26 @@
+{
+  "model": "35M",
+  "source": "biohub/esm2_t12_35M_UR50D",
+  "revision": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+  "layers": 12,
+  "heads": 20,
+  "reference_chain": "2e7k.A",
+  "reference_max_abs_error": 2.980232238769531e-07,
+  "n_pairs": 297944,
+  "n_positive": 5661,
+  "selected_layer": 12,
+  "device": "cpu",
+  "gpu": null,
+  "gpu_peak_allocated_gib": null,
+  "process_peak_rss_gib": 3.0010948181152344,
+  "seconds": {
+    "fetch_verify": 0.108,
+    "load_and_check": 0.228,
+    "train_features": 2.791,
+    "fit_global": 5.676,
+    "fit_layers": 6.622,
+    "validation": 2.371,
+    "test": 11.099
+  },
+  "total_seconds": 28.895
+}
