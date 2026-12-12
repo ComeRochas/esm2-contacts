@@ -1,0 +1,17 @@
+.venv/
+.cache/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+runs/
+logs/
+slurm-*.out
+*.pt
+*.safetensors
+esm2-results.zip
