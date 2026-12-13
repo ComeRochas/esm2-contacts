@@ -1,4 +1,4 @@
-"""Regenerate the two embedded TikZ plots from the per-model CSV summaries.
+"""Regenerate the report figures from the CATH results and published trRosetta scores.
 
 Use python rapport/actualiser.py from the repository root, then compile the
 standalone .latex file with pdfLaTeX. The interpretation stays under manual review.
@@ -13,6 +13,10 @@ REF = HERE.parent / "reference"
 START = "% BEGIN DATA"
 END = "% END DATA"
 
+# Long-range P@L (%), 270,000 updates. Lin (2024), Table A.11, reproduced in
+# Table 1 of the report. These are point estimates on the trRosetta test set.
+TRROSETTA = {"8M": 16, "35M": 29, "150M": 42, "650M": 50}
+
 
 def read(path):
     with (REF / path).open(newline="", encoding="utf-8") as file:
@@ -21,7 +25,7 @@ def read(path):
 
 def plot_data():
     rows = read("scaling.csv")
-    profiles = read("extension/profiles.csv")
+    profiles = read("layers.csv")
     models = list(dict.fromkeys(r["model"] for r in rows))
     summary = {(r["model"], r["probe"]): r for r in rows}
     lines = [START, "% Values in percentage points. The profiles use relative depth."]
@@ -32,43 +36,30 @@ def plot_data():
     random = pct(summary[models[0], "random"], "mean")
     lines.append(r"\def\randomScore{" + random + "}")
     lines.append(r"\newcommand{\scaleData}{%")
-    for probe, color, offset, shape in [
-        ("all", "mainblue", -0.095, "circle"),
-        ("selected", "rust", 0.095, "rectangle"),
-    ]:
-        pts = []
-        errors = []
-        for model in models:
-            r = summary[model, probe]
-            x = 1.2 + 11.6 * log(int(r["millions"]) / 8) / log(650 / 8) + offset
-            y = pct(r, "mean")
-            pts.append(f"({x:.4f},{y})")
-            errors.append(
-                r"\errorbar"
-                + f"{{{color}}}{{{shape}}}{{{x:.4f}}}{{{y}}}"
-                + "{"
-                + pct(r, "lo")
-                + "}{"
-                + pct(r, "hi")
-                + "}"
-            )
-        lines.append(r"\draw[" + color + ",line width=1.15pt] " + "--".join(pts) + ";")
-        lines.extend(errors)
     for model in models:
-        x = 1.2 + 11.6 * log(int(model[:-1]) / 8) / log(650 / 8)
-        lines.append(r"\node[below=2pt] at " + f"({x:.4f},0) " + "{" + model[:-1] + "M};")
+        x = 1.2 + 11.6 * log(int(summary[model, "all"]["millions"]) / 8) / log(650 / 8)
+        # Dodge markers in log space so that the two CATH intervals stay distinct.
+        for probe, color, shape, offset in [
+            ("all", "mainblue", "circle", -0.31),
+            ("best_val", "rust", "rectangle", 0.0),
+        ]:
+            row = summary[model, probe]
+            lines.append(
+                r"\errorbar"
+                + f"{{{color}}}{{{shape}}}{{{x + offset:.4f}}}"
+                + "".join("{" + pct(row, key) + "}" for key in ("mean", "lo", "hi"))
+            )
+        lines.append(r"\publishedpoint" + f"{{{x + 0.31:.4f}}}{{{TRROSETTA[model]}}}")
+        lines.append(r"\node[below=2pt] at " + f"({x:.4f},0) " + "{" + model + "};")
     lines.append("}")
     for letter, model in zip("ABCD", models, strict=True):
-        original, extra = [
-            [r for r in profiles if r["model"] == model and r["subset"] == s]
-            for s in ("original", "extra")
-        ]
-        depth = len(original)
-        assert [int(r["layer"]) for r in original] == list(range(1, depth + 1))
-        assert len(extra) == depth
-        selected = summary[model, "selected"]
+        layers = [row for row in profiles if row["model"] == model]
+        depth = int(layers[0]["depth"])
+        assert [int(r["layer"]) for r in layers] == list(range(1, depth + 1))
+        selected = summary[model, "best_val"]
         ix = int(selected["layer"])
-        assert abs(float(selected["mean"]) - float(original[ix - 1]["mean"])) < 1e-8
+        assert ix == int(max(layers, key=lambda row: float(row["val_mean"]))["layer"])
+        assert abs(float(selected["mean"]) - float(layers[ix - 1]["mean"])) < 1e-8
         lines.append(r"\newcommand{\profile" + letter + "}{%")
         lines.append(
             r"\profileAxes{"
@@ -83,27 +74,19 @@ def plot_data():
         def coords(seq, key="mean"):
             return [f"({int(r['layer']) / depth:.6f},{pct(r, key)})" for r in seq]
 
-        band = coords(original, "hi") + coords(original, "lo")[::-1]
+        band = coords(layers, "hi") + coords(layers, "lo")[::-1]
         lines.append(r"\fill[mainblue!17] " + "--".join(band) + "--cycle;")
         lines.append(
-            r"\chanceLine"
-            + r"\draw[mainblue,line width=1.05pt] "
-            + "--".join(coords(original))
-            + ";"
-        )
-        lines.append(
-            r"\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] "
-            + "--".join(coords(extra))
-            + ";"
+            r"\chanceLine" + r"\draw[mainblue,line width=1.05pt] " + "--".join(coords(layers)) + ";"
         )
         lines.append(
             r"\foreach \p in {"
-            + ",".join(coords(original))
+            + ",".join(coords(layers))
             + r"} \fill[mainblue] \p circle[radius=0.88pt];"
         )
         lines.append(
             r"\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at "
-            + coords(original)[ix - 1]
+            + coords(layers)[ix - 1]
             + " {};"
         )
         lines.append("}")
