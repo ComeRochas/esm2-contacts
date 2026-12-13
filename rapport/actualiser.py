@@ -1,7 +1,7 @@
 """Regenerate the two embedded TikZ plots from the per-model CSV summaries.
 
 Use python rapport/actualiser.py from the repository root, then compile the
-standalone .latex file with XeLaTeX. The interpretation stays under manual review.
+standalone .latex file with pdfLaTeX. The interpretation stays under manual review.
 """
 
 import csv
@@ -33,8 +33,8 @@ def plot_data():
     lines.append(r"\def\randomScore{" + random + "}")
     lines.append(r"\newcommand{\scaleData}{%")
     for probe, color, offset, shape in [
-        ("all", "deep", -0.07, "circle"),
-        ("selected", "clay", 0.07, "rectangle"),
+        ("all", "mainblue", -0.095, "circle"),
+        ("selected", "rust", 0.095, "rectangle"),
     ]:
         pts = []
         errors = []
@@ -52,11 +52,11 @@ def plot_data():
                 + pct(r, "hi")
                 + "}"
             )
-        lines.append(r"\draw[" + color + ",line width=1.35pt] " + "--".join(pts) + ";")
+        lines.append(r"\draw[" + color + ",line width=1.15pt] " + "--".join(pts) + ";")
         lines.extend(errors)
     for model in models:
         x = 1.2 + 11.6 * log(int(model[:-1]) / 8) / log(650 / 8)
-        lines.append(r"\node[below=2pt] at " + f"({x:.4f},0) " + "{" + model[:-1] + "~M};")
+        lines.append(r"\node[below=2pt] at " + f"({x:.4f},0) " + "{" + model[:-1] + "M};")
     lines.append("}")
     for letter, model in zip("ABCD", models, strict=True):
         original, extra = [
@@ -73,7 +73,7 @@ def plot_data():
         lines.append(
             r"\profileAxes{"
             + model[:-1]
-            + "~M}{"
+            + "M}{"
             + str(depth)
             + "}{"
             + pct(summary[model, "all"], "mean")
@@ -84,20 +84,25 @@ def plot_data():
             return [f"({int(r['layer']) / depth:.6f},{pct(r, key)})" for r in seq]
 
         band = coords(original, "hi") + coords(original, "lo")[::-1]
-        lines.append(r"\fill[blue!13] " + "--".join(band) + "--cycle;")
-        lines.append(r"\draw[blue,line width=1.2pt] " + "--".join(coords(original)) + ";")
+        lines.append(r"\fill[mainblue!17] " + "--".join(band) + "--cycle;")
         lines.append(
-            r"\draw[clay,line width=1.05pt,dash pattern=on 2.6pt off 1.7pt] "
+            r"\chanceLine"
+            + r"\draw[mainblue,line width=1.05pt] "
+            + "--".join(coords(original))
+            + ";"
+        )
+        lines.append(
+            r"\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] "
             + "--".join(coords(extra))
             + ";"
         )
         lines.append(
             r"\foreach \p in {"
             + ",".join(coords(original))
-            + r"} \fill[blue] \p circle[radius=1.15pt];"
+            + r"} \fill[mainblue] \p circle[radius=0.88pt];"
         )
         lines.append(
-            r"\node[fill=blue,draw=white,inner sep=0pt,minimum size=5.8pt] at "
+            r"\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at "
             + coords(original)[ix - 1]
             + " {};"
         )

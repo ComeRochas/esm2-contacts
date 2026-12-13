@@ -103,12 +103,12 @@ python -m evaluation.robustness --extra runs/extension --out runs/recomputed
 
 ## Rapport
 
-Le [rapport de quatre pages](rapport/rapport.pdf) est fourni avec un [source LaTeX autonome](rapport/rapport.latex). Les coordonnées des deux figures vectorielles sont intégrées au source. Pour compiler, utiliser XeLaTeX avec une installation TeX Live récente incluant TikZ et Unicode Math.
+Le [rapport en anglais](rapport/rapport.pdf) fait cinq pages, couverture et références comprises. Le [fichier LaTeX autonome](rapport/rapport.latex) contient les données des deux figures vectorielles. Pour le compiler, utiliser pdfLaTeX avec une installation TeX Live comprenant TikZ, les polices Times (PSNFSS) et microtype. La seconde passe résout les renvois aux figures et aux tableaux.
 
 ```bash
 cd rapport
-xelatex rapport.latex
-xelatex rapport.latex
+pdflatex rapport.latex
+pdflatex rapport.latex
 ```
 
 La commande facultative `python rapport/actualiser.py`, lancée depuis la racine avec Python 3.10 ou plus récent, régénère les coordonnées des graphiques dans le source à partir des CSV de référence. Elle conserve le texte du rapport.

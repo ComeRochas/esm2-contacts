@@ -1,243 +1,312 @@
-% !TeX program = xelatex
-% Fichier autonome, à compiler avec xelatex rapport.latex.
-% Les coordonnées des deux figures se trouvent dans le bloc DATA.
-% Dans le dépôt, python rapport/actualiser.py régénère ce bloc à partir des CSV.
-\documentclass[11pt,a4paper]{article}
-\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=22.3pt,headsep=9mm,footskip=11mm]{geometry}
-\usepackage{fontspec,amsmath,unicode-math}
-\setmainfont{Latin Modern Roman}
-\setmathfont{Latin Modern Math}
-\IfFontExistsTF{Lato}{\setsansfont{Lato}[Scale=0.98]}{\setsansfont{Latin Modern Sans}[Scale=0.93]}
-\usepackage{microtype,xcolor,tikz,booktabs,fancyhdr,hyperref}
-\definecolor{ink}{HTML}{182F40}
-\definecolor{deep}{HTML}{006F68}
-\definecolor{blue}{HTML}{1E5199}
-\definecolor{clay}{HTML}{B0401F}
-\definecolor{note}{HTML}{465E70}
-\definecolor{rulegray}{HTML}{CFDBDF}
-\hypersetup{colorlinks=true,urlcolor=deep,linkcolor=deep,
- pdftitle={Prédire les contacts entre résidus à partir des attentions d’ESM-2},
- pdfsubject={Projet LLM du M2 IASD. Réplication et analyse par couche de Lin et al.}}
+% !TeX program = pdflatex
+% Standalone document. Run pdflatex rapport.latex twice.
+% To refresh the embedded TikZ data in a checkout, run python rapport/actualiser.py.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[letterpaper,top=1in,textwidth=5.5in,textheight=9in,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,graphicx,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Long-range contact prediction with ESM-2 across model sizes and layers},
+  pdfauthor={Arthur Communal, Merwan Oussal, Côme Rochas},
+  pdfsubject={Large Language Models, Master IASD, 2026}
+}
+\definecolor{mainblue}{HTML}{205CB3}
+\definecolor{rust}{HTML}{CE520D}
+\definecolor{allgreen}{HTML}{00745C}
+\definecolor{gridline}{HTML}{DADFE4}
+\definecolor{chance}{HTML}{505050}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\linespread{1.04}
-\setlength{\emergencystretch}{2em}
-\hyphenpenalty=7500
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\tabcolsep}{6pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\jot}{2pt}
 \raggedbottom
-\pagestyle{fancy}\fancyhf{}
-\lhead{\sffamily\small\bfseries\color{deep}M2 IASD\quad / \quad PROJET LLM}
-\rhead{\sffamily\small\color{note}ESM-2 \quad\textbullet\quad Prédiction de contacts}
-\lfoot{\small\sffamily\href{https://github.com/ComeRochas/esm2-contacts}{github.com/ComeRochas/esm2-contacts}}
-\rfoot{\sffamily\small\bfseries\color{note}\thepage\quad/\quad 4}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{deep}\leaders\hrule height .85pt\hfill}}
-\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .6pt\hfill}\vskip 3pt}
-\newcommand{\topic}[1]{{\sffamily\fontsize{10}{12}\selectfont\bfseries\color{deep}#1\par}\vspace{2pt}}
-\newcommand{\heading}[1]{{\sffamily\fontsize{21}{24}\selectfont\bfseries\color{ink}#1\par}\vspace{3pt}}
-\newcommand{\sub}[1]{\par\addvspace{9pt}{\sffamily\bfseries\fontsize{13}{15}\selectfont\color{deep}#1\par}\nobreak\vspace{-1pt}}
-\newcommand{\legendtext}[2]{\par\vspace{1pt}{\sffamily\fontsize{9.5}{12.2}\selectfont\color{note}\textbf{\color{ink}Figure #1.}\enspace #2\par}}
-\newcommand{\pa}{\mbox{P@L}}
-\newcommand{\citep}[1]{{\sffamily\small\color{deep}[#1]}}
-\newcommand{\key}[2]{{\sffamily\fontsize{9.4}{11}\selectfont\bfseries\color{#1}#2}}
-\newcommand{\errorbar}[6]{%
- \draw[#1,line width=.9pt] (#3,#5)--(#3,#6);
- \foreach \h in {#5,#6} \draw[#1,line width=.9pt] (#3,\h) ++(-2.5pt,0)--++(5pt,0);
- \node[#2,fill=#1,draw=white,inner sep=0pt,minimum size=5.8pt] at (#3,#4) {};}
-\newcommand{\profileAxes}[3]{%
- \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\small,text=ink] at (0,46) {#1\quad\textcolor{note}{#2 couches}};
- \foreach \y in {0,10,20,30,40}{
-   \draw[rulegray,line width=.45pt] (0,\y)--(1,\y);
-   \node[anchor=east,text=note,inner sep=3pt] at (0,\y) {\y};}
- \foreach \x/\lab in {0/0,0.25/{0,25},0.50/{0,50},0.75/{0,75},1/1}
-    \node[anchor=north,text=note,inner sep=3pt] at (\x,0) {\lab};
- \draw[deep,line width=.9pt,dash pattern=on 4pt off 2pt] (0,#3)--(1,#3);}
-\newcommand{\smallplot}[1]{\begin{tikzpicture}[x=6.85cm,y=.063cm,line join=round,font=\sffamily\fontsize{8.2}{9}\selectfont]
- #1\end{tikzpicture}}
+\pagestyle{plain}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{10pt}{11pt}%
+  \abovedisplayskip 5pt \belowdisplayskip 5pt
+  \abovedisplayshortskip 3pt \belowdisplayshortskip 4pt}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-12pt}{7pt}{\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-8pt}{4pt}{\normalsize\bfseries}}
+\renewcommand\abstract{\par{\centering\large\bfseries Abstract\par}%
+  \vspace{1.5pt}\list{}{\leftmargin=36pt\rightmargin=36pt\parsep=0pt\topsep=5pt}\item\relax}
+\renewcommand\endabstract{\endlist}
+\makeatother
+\newcommand{\patl}{\mbox{P@L}}
+\newcommand{\repo}{\href{https://github.com/ComeRochas/esm2-contacts}{\texttt{github.com/ComeRochas/esm2-contacts}}}
 
+\newcommand{\bibentry}[1]{\par\noindent\hangindent=1em\hangafter=1 #1\par}
+\newcommand{\plotkey}[2]{\tikz[baseline=-.5ex]{\draw[#1,line width=1.05pt,#2] (0,0)--(12pt,0);}}
+\newcommand{\errorbar}[6]{%
+ \draw[#1,line width=.75pt] (#3,#5)--(#3,#6);
+ \foreach \h in {#5,#6} \draw[#1,line width=.75pt] (#3,\h) ++(-2.2pt,0)--++(4.4pt,0);
+ \node[#2,fill=#1,draw=white,inner sep=0pt,minimum size=5.4pt] at (#3,#4) {};}
+\newcommand{\profileAxes}[3]{%
+ \node[anchor=center,font=\normalsize,inner sep=0pt] at (.5,46) {#1 parameters (#2 layers)};
+ \foreach \y in {0,10,20,30,40}{
+   \draw[gridline,line width=.35pt] (0,\y)--(1,\y);
+   \node[anchor=east,inner sep=2pt] at (0,\y) {\y};}
+ \foreach \x in {0,.25,.5,.75,1}{
+    \draw[gridline,line width=.35pt] (\x,0)--(\x,41);
+    \node[anchor=north,inner sep=2pt] at (\x,0) {\pgfmathprintnumber[fixed,precision=2]{\x}};}
+ \draw[black,line width=.42pt] (0,41)--(0,0)--(1,0);
+ \draw[allgreen,line width=.85pt,dash pattern=on 4pt off 2pt] (0,#3)--(1,#3);}
+\newcommand{\chanceLine}{\draw[chance,line width=.8pt,densely dotted] (0,\randomScore)--(1,\randomScore);}
+\newcommand{\smallplot}[1]{\begin{tikzpicture}[x=5.55cm,y=.057cm,line join=round,font=\fontsize{8}{9}\selectfont]
+ #1\end{tikzpicture}}
+\newcommand{\firstplot}{%
+ \begin{tikzpicture}[x=.867cm,y=.080cm,line join=round,font=\small]
+ \foreach \y in {0,10,20,30,40}{
+    \draw[gridline,line width=.4pt] (0,\y)--(14,\y);
+    \node[anchor=east,inner sep=3pt] at (0,\y) {\y};}
+ \draw[black,line width=.45pt] (0,45)--(0,0)--(14,0);
+ \node[rotate=90] at (-1.0,22) {Long-range P@L (\%)};
+ \draw[chance,densely dotted,line width=.85pt] (0,\randomScore)--(14,\randomScore);
+ \scaleData
+ \node at (7,-10.0) {ESM-2 parameters (log scale)};
+ \end{tikzpicture}}
+\newcommand{\secondplot}{%
+ \rotatebox[origin=c]{90}{\small Long-range P@L (\%)}\hspace{4pt}%
+ \begin{tabular}{@{}c@{\hspace{12pt}}c@{}}
+ \smallplot{\profileA}&\smallplot{\profileB}\\[5pt]
+ \smallplot{\profileC}&\smallplot{\profileD}
+ \end{tabular}}
 % BEGIN DATA
 % Values in percentage points. The profiles use relative depth.
 \def\randomScore{1.87199}
 \newcommand{\scaleData}{%
-\draw[deep,line width=1.35pt] (1.1300,13.53847)--(5.0232,22.13528)--(8.8620,30.63874)--(12.7300,38.50029);
-\errorbar{deep}{circle}{1.1300}{13.53847}{11.21003}{15.89496}
-\errorbar{deep}{circle}{5.0232}{22.13528}{19.24512}{24.96757}
-\errorbar{deep}{circle}{8.8620}{30.63874}{27.39912}{33.85704}
-\errorbar{deep}{circle}{12.7300}{38.50029}{34.98062}{42.22307}
-\draw[clay,line width=1.35pt] (1.2700,13.70777)--(5.1632,20.86536)--(9.0020,27.07449)--(12.8700,33.46826);
-\errorbar{clay}{rectangle}{1.2700}{13.70777}{11.30367}{16.10929}
-\errorbar{clay}{rectangle}{5.1632}{20.86536}{18.16521}{23.47911}
-\errorbar{clay}{rectangle}{9.0020}{27.07449}{24.24021}{29.74767}
-\errorbar{clay}{rectangle}{12.8700}{33.46826}{30.66516}{36.30379}
-\node[below=2pt] at (1.2000,0) {8~M};
-\node[below=2pt] at (5.0932,0) {35~M};
-\node[below=2pt] at (8.9320,0) {150~M};
-\node[below=2pt] at (12.8000,0) {650~M};
+\draw[mainblue,line width=1.15pt] (1.1050,13.53847)--(4.9982,22.13528)--(8.8370,30.63874)--(12.7050,38.50029);
+\errorbar{mainblue}{circle}{1.1050}{13.53847}{11.21003}{15.89496}
+\errorbar{mainblue}{circle}{4.9982}{22.13528}{19.24512}{24.96757}
+\errorbar{mainblue}{circle}{8.8370}{30.63874}{27.39912}{33.85704}
+\errorbar{mainblue}{circle}{12.7050}{38.50029}{34.98062}{42.22307}
+\draw[rust,line width=1.15pt] (1.2950,13.70777)--(5.1882,20.86536)--(9.0270,27.07449)--(12.8950,33.46826);
+\errorbar{rust}{rectangle}{1.2950}{13.70777}{11.30367}{16.10929}
+\errorbar{rust}{rectangle}{5.1882}{20.86536}{18.16521}{23.47911}
+\errorbar{rust}{rectangle}{9.0270}{27.07449}{24.24021}{29.74767}
+\errorbar{rust}{rectangle}{12.8950}{33.46826}{30.66516}{36.30379}
+\node[below=2pt] at (1.2000,0) {8M};
+\node[below=2pt] at (5.0932,0) {35M};
+\node[below=2pt] at (8.9320,0) {150M};
+\node[below=2pt] at (12.8000,0) {650M};
 }
 \newcommand{\profileA}{%
-\profileAxes{8~M}{6}{13.53847}
-\fill[blue!13] (0.166667,2.92870)--(0.333333,4.64061)--(0.500000,5.86130)--(0.666667,6.64857)--(0.833333,7.58304)--(1.000000,16.10929)--(1.000000,11.30367)--(0.833333,5.21501)--(0.666667,4.62261)--(0.500000,4.19674)--(0.333333,3.24395)--(0.166667,1.97673)--cycle;
-\draw[blue,line width=1.2pt] (0.166667,2.42875)--(0.333333,3.91512)--(0.500000,4.99902)--(0.666667,5.63393)--(0.833333,6.34055)--(1.000000,13.70777);
-\draw[clay,line width=1.05pt,dash pattern=on 2.6pt off 1.7pt] (0.166667,2.68999)--(0.333333,4.13434)--(0.500000,4.84388)--(0.666667,5.67008)--(0.833333,6.03981)--(1.000000,13.22280);
-\foreach \p in {(0.166667,2.42875),(0.333333,3.91512),(0.500000,4.99902),(0.666667,5.63393),(0.833333,6.34055),(1.000000,13.70777)} \fill[blue] \p circle[radius=1.15pt];
-\node[fill=blue,draw=white,inner sep=0pt,minimum size=5.8pt] at (1.000000,13.70777) {};
+\profileAxes{8M}{6}{13.53847}
+\fill[mainblue!17] (0.166667,2.92870)--(0.333333,4.64061)--(0.500000,5.86130)--(0.666667,6.64857)--(0.833333,7.58304)--(1.000000,16.10929)--(1.000000,11.30367)--(0.833333,5.21501)--(0.666667,4.62261)--(0.500000,4.19674)--(0.333333,3.24395)--(0.166667,1.97673)--cycle;
+\chanceLine\draw[mainblue,line width=1.05pt] (0.166667,2.42875)--(0.333333,3.91512)--(0.500000,4.99902)--(0.666667,5.63393)--(0.833333,6.34055)--(1.000000,13.70777);
+\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] (0.166667,2.68999)--(0.333333,4.13434)--(0.500000,4.84388)--(0.666667,5.67008)--(0.833333,6.03981)--(1.000000,13.22280);
+\foreach \p in {(0.166667,2.42875),(0.333333,3.91512),(0.500000,4.99902),(0.666667,5.63393),(0.833333,6.34055),(1.000000,13.70777)} \fill[mainblue] \p circle[radius=0.88pt];
+\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at (1.000000,13.70777) {};
 }
 \newcommand{\profileB}{%
-\profileAxes{35~M}{12}{22.13528}
-\fill[blue!13] (0.083333,2.59762)--(0.166667,4.08460)--(0.250000,5.74030)--(0.333333,6.72708)--(0.416667,6.63919)--(0.500000,4.51995)--(0.583333,8.58941)--(0.666667,4.42332)--(0.750000,5.57127)--(0.833333,12.56048)--(0.916667,18.49199)--(1.000000,23.47911)--(1.000000,18.16521)--(0.916667,14.24266)--(0.833333,8.67063)--(0.750000,4.11766)--(0.666667,3.20473)--(0.583333,6.17901)--(0.500000,3.10111)--(0.416667,4.69384)--(0.333333,4.86045)--(0.250000,4.05924)--(0.166667,2.69577)--(0.083333,1.60706)--cycle;
-\draw[blue,line width=1.2pt] (0.083333,2.08300)--(0.166667,3.33657)--(0.250000,4.87998)--(0.333333,5.77567)--(0.416667,5.64648)--(0.500000,3.80771)--(0.583333,7.37733)--(0.666667,3.78388)--(0.750000,4.81898)--(0.833333,10.61707)--(0.916667,16.36070)--(1.000000,20.86536);
-\draw[clay,line width=1.05pt,dash pattern=on 2.6pt off 1.7pt] (0.083333,2.39880)--(0.166667,3.19122)--(0.250000,4.60943)--(0.333333,5.61060)--(0.416667,5.25436)--(0.500000,3.95737)--(0.583333,6.98449)--(0.666667,3.99505)--(0.750000,4.83235)--(0.833333,9.73910)--(0.916667,16.25264)--(1.000000,21.22730);
-\foreach \p in {(0.083333,2.08300),(0.166667,3.33657),(0.250000,4.87998),(0.333333,5.77567),(0.416667,5.64648),(0.500000,3.80771),(0.583333,7.37733),(0.666667,3.78388),(0.750000,4.81898),(0.833333,10.61707),(0.916667,16.36070),(1.000000,20.86536)} \fill[blue] \p circle[radius=1.15pt];
-\node[fill=blue,draw=white,inner sep=0pt,minimum size=5.8pt] at (1.000000,20.86536) {};
+\profileAxes{35M}{12}{22.13528}
+\fill[mainblue!17] (0.083333,2.59762)--(0.166667,4.08460)--(0.250000,5.74030)--(0.333333,6.72708)--(0.416667,6.63919)--(0.500000,4.51995)--(0.583333,8.58941)--(0.666667,4.42332)--(0.750000,5.57127)--(0.833333,12.56048)--(0.916667,18.49199)--(1.000000,23.47911)--(1.000000,18.16521)--(0.916667,14.24266)--(0.833333,8.67063)--(0.750000,4.11766)--(0.666667,3.20473)--(0.583333,6.17901)--(0.500000,3.10111)--(0.416667,4.69384)--(0.333333,4.86045)--(0.250000,4.05924)--(0.166667,2.69577)--(0.083333,1.60706)--cycle;
+\chanceLine\draw[mainblue,line width=1.05pt] (0.083333,2.08300)--(0.166667,3.33657)--(0.250000,4.87998)--(0.333333,5.77567)--(0.416667,5.64648)--(0.500000,3.80771)--(0.583333,7.37733)--(0.666667,3.78388)--(0.750000,4.81898)--(0.833333,10.61707)--(0.916667,16.36070)--(1.000000,20.86536);
+\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] (0.083333,2.39880)--(0.166667,3.19122)--(0.250000,4.60943)--(0.333333,5.61060)--(0.416667,5.25436)--(0.500000,3.95737)--(0.583333,6.98449)--(0.666667,3.99505)--(0.750000,4.83235)--(0.833333,9.73910)--(0.916667,16.25264)--(1.000000,21.22730);
+\foreach \p in {(0.083333,2.08300),(0.166667,3.33657),(0.250000,4.87998),(0.333333,5.77567),(0.416667,5.64648),(0.500000,3.80771),(0.583333,7.37733),(0.666667,3.78388),(0.750000,4.81898),(0.833333,10.61707),(0.916667,16.36070),(1.000000,20.86536)} \fill[mainblue] \p circle[radius=0.88pt];
+\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at (1.000000,20.86536) {};
 }
 \newcommand{\profileC}{%
-\profileAxes{150~M}{30}{30.63874}
-\fill[blue!13] (0.033333,2.48510)--(0.066667,2.80119)--(0.100000,4.26162)--(0.133333,4.21668)--(0.166667,5.09884)--(0.200000,5.76085)--(0.233333,5.09740)--(0.266667,6.09195)--(0.300000,3.59736)--(0.333333,3.52352)--(0.366667,4.51770)--(0.400000,4.92915)--(0.433333,4.70753)--(0.466667,4.50602)--(0.500000,8.52636)--(0.533333,6.35517)--(0.566667,6.02611)--(0.600000,13.91211)--(0.633333,6.67888)--(0.666667,5.51578)--(0.700000,10.19155)--(0.733333,11.14815)--(0.766667,7.04449)--(0.800000,10.64993)--(0.833333,16.39288)--(0.866667,12.87828)--(0.900000,24.42598)--(0.933333,27.85093)--(0.966667,29.69334)--(1.000000,29.74767)--(1.000000,24.24021)--(0.966667,24.13741)--(0.933333,22.87190)--(0.900000,19.26716)--(0.866667,9.57374)--(0.833333,12.64194)--(0.800000,8.30650)--(0.766667,4.82557)--(0.733333,8.21026)--(0.700000,7.34287)--(0.666667,4.05861)--(0.633333,4.68437)--(0.600000,9.70423)--(0.566667,4.72097)--(0.533333,4.78497)--(0.500000,6.16661)--(0.466667,2.99992)--(0.433333,3.43008)--(0.400000,3.51359)--(0.366667,3.34087)--(0.333333,2.41818)--(0.300000,2.43687)--(0.266667,4.48570)--(0.233333,3.70298)--(0.200000,4.15671)--(0.166667,3.68220)--(0.133333,3.04460)--(0.100000,3.07078)--(0.066667,2.00340)--(0.033333,1.54077)--cycle;
-\draw[blue,line width=1.2pt] (0.033333,1.97950)--(0.066667,2.38263)--(0.100000,3.64738)--(0.133333,3.59661)--(0.166667,4.37832)--(0.200000,4.95430)--(0.233333,4.39586)--(0.266667,5.30296)--(0.300000,3.00587)--(0.333333,2.95650)--(0.366667,3.93456)--(0.400000,4.15937)--(0.433333,4.06076)--(0.466667,3.75637)--(0.500000,7.37338)--(0.533333,5.59034)--(0.566667,5.35675)--(0.600000,11.80681)--(0.633333,5.70484)--(0.666667,4.77427)--(0.700000,8.79327)--(0.733333,9.72577)--(0.766667,5.86903)--(0.800000,9.51536)--(0.833333,14.51331)--(0.866667,11.21519)--(0.900000,21.84935)--(0.933333,25.36285)--(0.966667,26.94166)--(1.000000,27.07449);
-\draw[clay,line width=1.05pt,dash pattern=on 2.6pt off 1.7pt] (0.033333,2.30243)--(0.066667,2.49850)--(0.100000,3.62312)--(0.133333,4.14313)--(0.166667,4.20743)--(0.200000,4.42112)--(0.233333,4.32256)--(0.266667,5.20595)--(0.300000,3.50480)--(0.333333,2.75499)--(0.366667,4.16128)--(0.400000,4.00137)--(0.433333,4.79725)--(0.466667,3.77840)--(0.500000,7.04840)--(0.533333,5.72107)--(0.566667,4.96449)--(0.600000,11.97793)--(0.633333,5.68710)--(0.666667,5.14795)--(0.700000,8.12911)--(0.733333,9.70067)--(0.766667,5.51661)--(0.800000,8.72792)--(0.833333,14.32047)--(0.866667,10.77183)--(0.900000,22.72803)--(0.933333,25.70220)--(0.966667,27.97525)--(1.000000,27.82819);
-\foreach \p in {(0.033333,1.97950),(0.066667,2.38263),(0.100000,3.64738),(0.133333,3.59661),(0.166667,4.37832),(0.200000,4.95430),(0.233333,4.39586),(0.266667,5.30296),(0.300000,3.00587),(0.333333,2.95650),(0.366667,3.93456),(0.400000,4.15937),(0.433333,4.06076),(0.466667,3.75637),(0.500000,7.37338),(0.533333,5.59034),(0.566667,5.35675),(0.600000,11.80681),(0.633333,5.70484),(0.666667,4.77427),(0.700000,8.79327),(0.733333,9.72577),(0.766667,5.86903),(0.800000,9.51536),(0.833333,14.51331),(0.866667,11.21519),(0.900000,21.84935),(0.933333,25.36285),(0.966667,26.94166),(1.000000,27.07449)} \fill[blue] \p circle[radius=1.15pt];
-\node[fill=blue,draw=white,inner sep=0pt,minimum size=5.8pt] at (1.000000,27.07449) {};
+\profileAxes{150M}{30}{30.63874}
+\fill[mainblue!17] (0.033333,2.48510)--(0.066667,2.80119)--(0.100000,4.26162)--(0.133333,4.21668)--(0.166667,5.09884)--(0.200000,5.76085)--(0.233333,5.09740)--(0.266667,6.09195)--(0.300000,3.59736)--(0.333333,3.52352)--(0.366667,4.51770)--(0.400000,4.92915)--(0.433333,4.70753)--(0.466667,4.50602)--(0.500000,8.52636)--(0.533333,6.35517)--(0.566667,6.02611)--(0.600000,13.91211)--(0.633333,6.67888)--(0.666667,5.51578)--(0.700000,10.19155)--(0.733333,11.14815)--(0.766667,7.04449)--(0.800000,10.64993)--(0.833333,16.39288)--(0.866667,12.87828)--(0.900000,24.42598)--(0.933333,27.85093)--(0.966667,29.69334)--(1.000000,29.74767)--(1.000000,24.24021)--(0.966667,24.13741)--(0.933333,22.87190)--(0.900000,19.26716)--(0.866667,9.57374)--(0.833333,12.64194)--(0.800000,8.30650)--(0.766667,4.82557)--(0.733333,8.21026)--(0.700000,7.34287)--(0.666667,4.05861)--(0.633333,4.68437)--(0.600000,9.70423)--(0.566667,4.72097)--(0.533333,4.78497)--(0.500000,6.16661)--(0.466667,2.99992)--(0.433333,3.43008)--(0.400000,3.51359)--(0.366667,3.34087)--(0.333333,2.41818)--(0.300000,2.43687)--(0.266667,4.48570)--(0.233333,3.70298)--(0.200000,4.15671)--(0.166667,3.68220)--(0.133333,3.04460)--(0.100000,3.07078)--(0.066667,2.00340)--(0.033333,1.54077)--cycle;
+\chanceLine\draw[mainblue,line width=1.05pt] (0.033333,1.97950)--(0.066667,2.38263)--(0.100000,3.64738)--(0.133333,3.59661)--(0.166667,4.37832)--(0.200000,4.95430)--(0.233333,4.39586)--(0.266667,5.30296)--(0.300000,3.00587)--(0.333333,2.95650)--(0.366667,3.93456)--(0.400000,4.15937)--(0.433333,4.06076)--(0.466667,3.75637)--(0.500000,7.37338)--(0.533333,5.59034)--(0.566667,5.35675)--(0.600000,11.80681)--(0.633333,5.70484)--(0.666667,4.77427)--(0.700000,8.79327)--(0.733333,9.72577)--(0.766667,5.86903)--(0.800000,9.51536)--(0.833333,14.51331)--(0.866667,11.21519)--(0.900000,21.84935)--(0.933333,25.36285)--(0.966667,26.94166)--(1.000000,27.07449);
+\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] (0.033333,2.30243)--(0.066667,2.49850)--(0.100000,3.62312)--(0.133333,4.14313)--(0.166667,4.20743)--(0.200000,4.42112)--(0.233333,4.32256)--(0.266667,5.20595)--(0.300000,3.50480)--(0.333333,2.75499)--(0.366667,4.16128)--(0.400000,4.00137)--(0.433333,4.79725)--(0.466667,3.77840)--(0.500000,7.04840)--(0.533333,5.72107)--(0.566667,4.96449)--(0.600000,11.97793)--(0.633333,5.68710)--(0.666667,5.14795)--(0.700000,8.12911)--(0.733333,9.70067)--(0.766667,5.51661)--(0.800000,8.72792)--(0.833333,14.32047)--(0.866667,10.77183)--(0.900000,22.72803)--(0.933333,25.70220)--(0.966667,27.97525)--(1.000000,27.82819);
+\foreach \p in {(0.033333,1.97950),(0.066667,2.38263),(0.100000,3.64738),(0.133333,3.59661),(0.166667,4.37832),(0.200000,4.95430),(0.233333,4.39586),(0.266667,5.30296),(0.300000,3.00587),(0.333333,2.95650),(0.366667,3.93456),(0.400000,4.15937),(0.433333,4.06076),(0.466667,3.75637),(0.500000,7.37338),(0.533333,5.59034),(0.566667,5.35675),(0.600000,11.80681),(0.633333,5.70484),(0.666667,4.77427),(0.700000,8.79327),(0.733333,9.72577),(0.766667,5.86903),(0.800000,9.51536),(0.833333,14.51331),(0.866667,11.21519),(0.900000,21.84935),(0.933333,25.36285),(0.966667,26.94166),(1.000000,27.07449)} \fill[mainblue] \p circle[radius=0.88pt];
+\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at (1.000000,27.07449) {};
 }
 \newcommand{\profileD}{%
-\profileAxes{650~M}{33}{38.50029}
-\fill[blue!13] (0.030303,3.22800)--(0.060606,3.15556)--(0.090909,3.64352)--(0.121212,4.44509)--(0.151515,4.20161)--(0.181818,6.67020)--(0.212121,4.82247)--(0.242424,7.55797)--(0.272727,4.49051)--(0.303030,3.77092)--(0.333333,4.31729)--(0.363636,5.85346)--(0.393939,4.75261)--(0.424242,8.35364)--(0.454545,5.85169)--(0.484848,10.10435)--(0.515152,15.07497)--(0.545455,14.57195)--(0.575758,9.84006)--(0.606061,9.95141)--(0.636364,7.24698)--(0.666667,8.26133)--(0.696970,21.29666)--(0.727273,13.03131)--(0.757576,19.00392)--(0.787879,13.03354)--(0.818182,26.84538)--(0.848485,26.19325)--(0.878788,20.70226)--(0.909091,30.64413)--(0.939394,31.10743)--(0.969697,30.34116)--(1.000000,36.30379)--(1.000000,30.66516)--(0.969697,25.67656)--(0.939394,26.16750)--(0.909091,25.87734)--(0.878788,16.63436)--(0.848485,21.10671)--(0.818182,21.97834)--(0.787879,9.96157)--(0.757576,14.36522)--(0.727273,10.20167)--(0.696970,16.00264)--(0.666667,5.80797)--(0.636364,5.16590)--(0.606061,7.03547)--(0.575758,6.87955)--(0.545455,10.62697)--(0.515152,10.96477)--(0.484848,7.14918)--(0.454545,3.85821)--(0.424242,6.19961)--(0.393939,3.35375)--(0.363636,4.17961)--(0.333333,3.07152)--(0.303030,2.69822)--(0.272727,3.14908)--(0.242424,5.54469)--(0.212121,3.47435)--(0.181818,4.99688)--(0.151515,2.66200)--(0.121212,3.11404)--(0.090909,2.33120)--(0.060606,2.23262)--(0.030303,1.74568)--cycle;
-\draw[blue,line width=1.2pt] (0.030303,2.41402)--(0.060606,2.68369)--(0.090909,2.95480)--(0.121212,3.75411)--(0.151515,3.38084)--(0.181818,5.83621)--(0.212121,4.11637)--(0.242424,6.54869)--(0.272727,3.79570)--(0.303030,3.22006)--(0.333333,3.68422)--(0.363636,4.98533)--(0.393939,4.02697)--(0.424242,7.31855)--(0.454545,4.81596)--(0.484848,8.61009)--(0.515152,13.03163)--(0.545455,12.62461)--(0.575758,8.36448)--(0.606061,8.53222)--(0.636364,6.16157)--(0.666667,6.97206)--(0.696970,18.68221)--(0.727273,11.62932)--(0.757576,16.64300)--(0.787879,11.45726)--(0.818182,24.43448)--(0.848485,23.66118)--(0.878788,18.67691)--(0.909091,28.24844)--(0.939394,28.61088)--(0.969697,27.99058)--(1.000000,33.46826);
-\draw[clay,line width=1.05pt,dash pattern=on 2.6pt off 1.7pt] (0.030303,2.48913)--(0.060606,3.07739)--(0.090909,2.99328)--(0.121212,4.00053)--(0.151515,3.57042)--(0.181818,6.01625)--(0.212121,4.09133)--(0.242424,6.26035)--(0.272727,4.40744)--(0.303030,3.83454)--(0.333333,3.62378)--(0.363636,5.33009)--(0.393939,4.27930)--(0.424242,6.79021)--(0.454545,4.98620)--(0.484848,8.67542)--(0.515152,12.47293)--(0.545455,11.85882)--(0.575758,8.21244)--(0.606061,8.18359)--(0.636364,5.75737)--(0.666667,6.45592)--(0.696970,19.49441)--(0.727273,11.45841)--(0.757576,16.72109)--(0.787879,11.46840)--(0.818182,25.46455)--(0.848485,24.40660)--(0.878788,18.63090)--(0.909091,28.88011)--(0.939394,29.18709)--(0.969697,27.74144)--(1.000000,33.38631);
-\foreach \p in {(0.030303,2.41402),(0.060606,2.68369),(0.090909,2.95480),(0.121212,3.75411),(0.151515,3.38084),(0.181818,5.83621),(0.212121,4.11637),(0.242424,6.54869),(0.272727,3.79570),(0.303030,3.22006),(0.333333,3.68422),(0.363636,4.98533),(0.393939,4.02697),(0.424242,7.31855),(0.454545,4.81596),(0.484848,8.61009),(0.515152,13.03163),(0.545455,12.62461),(0.575758,8.36448),(0.606061,8.53222),(0.636364,6.16157),(0.666667,6.97206),(0.696970,18.68221),(0.727273,11.62932),(0.757576,16.64300),(0.787879,11.45726),(0.818182,24.43448),(0.848485,23.66118),(0.878788,18.67691),(0.909091,28.24844),(0.939394,28.61088),(0.969697,27.99058),(1.000000,33.46826)} \fill[blue] \p circle[radius=1.15pt];
-\node[fill=blue,draw=white,inner sep=0pt,minimum size=5.8pt] at (1.000000,33.46826) {};
+\profileAxes{650M}{33}{38.50029}
+\fill[mainblue!17] (0.030303,3.22800)--(0.060606,3.15556)--(0.090909,3.64352)--(0.121212,4.44509)--(0.151515,4.20161)--(0.181818,6.67020)--(0.212121,4.82247)--(0.242424,7.55797)--(0.272727,4.49051)--(0.303030,3.77092)--(0.333333,4.31729)--(0.363636,5.85346)--(0.393939,4.75261)--(0.424242,8.35364)--(0.454545,5.85169)--(0.484848,10.10435)--(0.515152,15.07497)--(0.545455,14.57195)--(0.575758,9.84006)--(0.606061,9.95141)--(0.636364,7.24698)--(0.666667,8.26133)--(0.696970,21.29666)--(0.727273,13.03131)--(0.757576,19.00392)--(0.787879,13.03354)--(0.818182,26.84538)--(0.848485,26.19325)--(0.878788,20.70226)--(0.909091,30.64413)--(0.939394,31.10743)--(0.969697,30.34116)--(1.000000,36.30379)--(1.000000,30.66516)--(0.969697,25.67656)--(0.939394,26.16750)--(0.909091,25.87734)--(0.878788,16.63436)--(0.848485,21.10671)--(0.818182,21.97834)--(0.787879,9.96157)--(0.757576,14.36522)--(0.727273,10.20167)--(0.696970,16.00264)--(0.666667,5.80797)--(0.636364,5.16590)--(0.606061,7.03547)--(0.575758,6.87955)--(0.545455,10.62697)--(0.515152,10.96477)--(0.484848,7.14918)--(0.454545,3.85821)--(0.424242,6.19961)--(0.393939,3.35375)--(0.363636,4.17961)--(0.333333,3.07152)--(0.303030,2.69822)--(0.272727,3.14908)--(0.242424,5.54469)--(0.212121,3.47435)--(0.181818,4.99688)--(0.151515,2.66200)--(0.121212,3.11404)--(0.090909,2.33120)--(0.060606,2.23262)--(0.030303,1.74568)--cycle;
+\chanceLine\draw[mainblue,line width=1.05pt] (0.030303,2.41402)--(0.060606,2.68369)--(0.090909,2.95480)--(0.121212,3.75411)--(0.151515,3.38084)--(0.181818,5.83621)--(0.212121,4.11637)--(0.242424,6.54869)--(0.272727,3.79570)--(0.303030,3.22006)--(0.333333,3.68422)--(0.363636,4.98533)--(0.393939,4.02697)--(0.424242,7.31855)--(0.454545,4.81596)--(0.484848,8.61009)--(0.515152,13.03163)--(0.545455,12.62461)--(0.575758,8.36448)--(0.606061,8.53222)--(0.636364,6.16157)--(0.666667,6.97206)--(0.696970,18.68221)--(0.727273,11.62932)--(0.757576,16.64300)--(0.787879,11.45726)--(0.818182,24.43448)--(0.848485,23.66118)--(0.878788,18.67691)--(0.909091,28.24844)--(0.939394,28.61088)--(0.969697,27.99058)--(1.000000,33.46826);
+\draw[rust,line width=0.85pt,dash pattern=on 2.6pt off 1.7pt] (0.030303,2.48913)--(0.060606,3.07739)--(0.090909,2.99328)--(0.121212,4.00053)--(0.151515,3.57042)--(0.181818,6.01625)--(0.212121,4.09133)--(0.242424,6.26035)--(0.272727,4.40744)--(0.303030,3.83454)--(0.333333,3.62378)--(0.363636,5.33009)--(0.393939,4.27930)--(0.424242,6.79021)--(0.454545,4.98620)--(0.484848,8.67542)--(0.515152,12.47293)--(0.545455,11.85882)--(0.575758,8.21244)--(0.606061,8.18359)--(0.636364,5.75737)--(0.666667,6.45592)--(0.696970,19.49441)--(0.727273,11.45841)--(0.757576,16.72109)--(0.787879,11.46840)--(0.818182,25.46455)--(0.848485,24.40660)--(0.878788,18.63090)--(0.909091,28.88011)--(0.939394,29.18709)--(0.969697,27.74144)--(1.000000,33.38631);
+\foreach \p in {(0.030303,2.41402),(0.060606,2.68369),(0.090909,2.95480),(0.121212,3.75411),(0.151515,3.38084),(0.181818,5.83621),(0.212121,4.11637),(0.242424,6.54869),(0.272727,3.79570),(0.303030,3.22006),(0.333333,3.68422),(0.363636,4.98533),(0.393939,4.02697),(0.424242,7.31855),(0.454545,4.81596),(0.484848,8.61009),(0.515152,13.03163),(0.545455,12.62461),(0.575758,8.36448),(0.606061,8.53222),(0.636364,6.16157),(0.666667,6.97206),(0.696970,18.68221),(0.727273,11.62932),(0.757576,16.64300),(0.787879,11.45726),(0.818182,24.43448),(0.848485,23.66118),(0.878788,18.67691),(0.909091,28.24844),(0.939394,28.61088),(0.969697,27.99058),(1.000000,33.46826)} \fill[mainblue] \p circle[radius=0.88pt];
+\node[fill=mainblue,draw=white,inner sep=0pt,minimum size=4.8pt] at (1.000000,33.46826) {};
 }
 % END DATA
 
 \begin{document}
-\color{ink}
+\normalsize
+\begin{titlepage}
+\centering
+\vspace*{113pt}
+{\LARGE\bfseries\setlength{\baselineskip}{25.2pt}Long-range contact prediction with ESM-2\\across model sizes and layers\par}
+\vspace{40.7pt}
+{\Large Large Language Models - Final Project\par}
+\vspace{62.6pt}
+{\large\bfseries Authors\par}
+\vspace{18.8pt}
+{\large\setlength{\baselineskip}{18.2pt}Arthur Communal\\Merwan Oussal\\Côme Rochas\par}
+\vfill
+{\large Master IASD - 2026\par}
+\end{titlepage}
 
-\topic{LECTURE DE LIN ET AL. \quad / \quad SCIENCE, 2023}
-\heading{Prédire les contacts entre résidus\\à partir des attentions d’ESM-2}
+\begin{abstract}
+We study how model size and layer depth affect the prediction of long-range residue contacts from ESM-2 attention maps. We freeze four public checkpoints pretrained by masked language modeling, ranging from 8 to 650 million parameters. On 20 CATH chains, we fit one logistic regression per model using all attention heads and 81 further regressions using one layer each. On 100 test chains, mean precision at $L$ rises from 13.54\% to 38.50\% with model size. With just 20 heads per probe, precision still rises from 13.71\% to 33.47\%. Validation selects the final layer at every scale. At 650M, combining layers adds 5.03 percentage points on the initial test and 4.78 on 200 additional chains.
+\end{abstract}
 
-Deux acides aminés éloignés dans une séquence peuvent se retrouver voisins après le repliement de la protéine. Un modèle entraîné à deviner des acides aminés manquants peut-il apprendre à reconnaître ces voisins sans jamais voir leurs coordonnées~?
+\section{From protein sequences to structure}
 
-Lin et al. \citep{1} montrent que la précision des contacts prédits augmente avec la taille d’ESM-2. Or un réseau plus profond fournit aussi davantage de cartes d’attention au prédicteur de contacts. Nous cherchons à séparer ces deux effets. \textbf{Le gain persiste-t-il si le prédicteur ne dispose que des vingt têtes d’une seule couche~?}
+When a protein folds, amino acid residues far apart along the chain can become neighbors in space. For two interacting residues, a substitution at one site can constrain which amino acids are compatible at the other. Structure prediction methods often exploit these dependencies by aligning related sequences. Lin et al.\ (2023) ask how much of this information a language model can learn during pretraining, so that prediction requires only one sequence at inference time. Their system, ESMFold, couples a protein language model to a network that predicts three-dimensional coordinates.
 
-\sub{Ce qu’apprend ESM-2}
-ESM-2 est un encodeur Transformer bidirectionnel. Chaque position de la séquence correspond à un acide aminé, aussi appelé résidu. Les auteurs sélectionnent aléatoirement 15\,\% des positions et entraînent le modèle à retrouver les résidus d’origine à partir de la séquence perturbée $\widetilde x$. Pour l’ensemble $M$ des positions sélectionnées, la perte s’écrit
-\[
-  \mathcal L_{\mathrm{MLM}}=-\sum_{i\in M}\log p_\theta(x_i\mid\widetilde x).
-\]
-Le modèle rencontre environ 65 millions de séquences distinctes issues d’UniRef. Les résidus voisins dans l’espace peuvent subir des contraintes communes. Au fil de l’évolution, une substitution à l’une peut ainsi favoriser certaines substitutions à l’autre. Utiliser cette dépendance aide à prédire un résidu masqué, même si les deux positions sont éloignées dans la séquence.
+\textbf{ESM-2.}\quad The first component of ESMFold is a bidirectional Transformer. Each residue is a token. During pretraining, the authors select 15\% of positions in a sequence $s$ and ask the model to recover their original identities from the corrupted input $\widetilde{s}$. For a set $M$ of selected positions, the loss is
+\begin{equation}
+  \mathcal L_{\mathrm{MLM}}=-\sum_{i\in M}\log p_\theta(s_i\mid\widetilde{s}).
+\end{equation}
+The authors sample roughly 65 million distinct sequences across 43 million UniRef50 clusters. Pretraining uses no atomic coordinates. If the sequence dependencies that help predict a missing residue reflect its spatial neighborhood, attention patterns can carry information about contacts.
 
-Dans chaque couche, une tête d’attention produit une matrice $A$ de taille $L\times L$ pour une chaîne de $L$ résidus. Le coefficient $A_{ij}$ pondère la contribution de la position $j$ à la mise à jour de la position $i$. Si certaines têtes exploitent des contraintes de proximité, leurs coefficients pourraient aider à reconnaître des contacts.
-
-\sub{Ce que montre l’article}
-À 270\,000 mises à jour, la perplexité de validation diminue de 10,45 à 6,37 entre les modèles de 8 millions et de 15 milliards de paramètres. En parallèle, la précision des contacts augmente. Les auteurs montrent aussi qu’elle progresse plus tôt pour les protéines qui ont beaucoup de séquences apparentées dans le corpus de préentraînement \citep{1, 2}.
-
-L’article exploite ensuite ces représentations pour prédire des structures atomiques à partir d’une séquence avec ESMFold. Cette approche a permis de produire plus de 617 millions de prédictions pour des séquences métagénomiques. Notre étude porte sur une étape en amont, la lecture de contacts dans les attentions du modèle de langage.
-
-\sub{Comment reconnaître un contact}
-On appelle contact une paire de résidus dont les carbones $\mathrm{C}_\alpha$ sont distants de moins de 8~Å dans la structure expérimentale. Nous mesurons la précision à longue portée en nous limitant aux résidus séparés d’au moins 24 positions, afin d’écarter les voisins proches le long de la chaîne.
-
-\newpage
-\topic{EXPÉRIENCE 1 \quad / \quad TAILLE DU MODÈLE}
-\heading{La précision augmente à dimension fixée}
-
-\sub{De l’attention à la prédiction}
-Nous gelons quatre modèles ESM-2 publics chargés via Transformers. Nous extrayons les attentions sans les jetons spéciaux et réimplémentons la projection de Lin et al. \citep{2, 3}. Pour chaque tête, on symétrise $A$ puis on retranche la part attendue d’après les sommes de lignes et de colonnes (correction par produit moyen, ou APC).
-\[
- S=A+A^\top,\qquad
- X_{ij}=S_{ij}-\frac{(\sum_k S_{ik})(\sum_k S_{kj})}{\sum_{k,m} S_{km}}.
-\]
-Pour chaque paire $(i,j)$, le vecteur $x_{ij}$ contient les valeurs $X_{ij}$ de toutes les têtes de toutes les couches. Une régression logistique, la \emph{sonde}, estime la probabilité de contact $\sigma(b+w^\top x_{ij})$. Sa pénalité L1 peut annuler les poids de certaines têtes. Seule la sonde reçoit des contacts annotés.
-
-\sub{Protocole commun}
-Nous retenons des chaînes de 80 à 256 résidus dans CATH 4.2 \citep{4}. Comme dans l’article, nous ajustons les sondes sur 20 chaînes. Elles fournissent 297\,944 paires séparées d’au moins six positions, dont 5\,661 contacts. Nous réservons 20 autres chaînes à la validation et 100 au test.
-
-Pour une chaîne de longueur $L$, on classe les paires valides à longue portée par score. La \pa{} est la fraction de vrais contacts parmi les $L$ premières. Nous faisons ensuite la moyenne des précisions par chaîne, chacune avec le même poids.
+\textbf{Scaling.}\quad Lin et al.\ compare six model sizes after 270,000 training updates. As validation perplexity falls, a linear predictor recovers more long-range contacts from attention maps (Table~\ref{tab:models}). The gains depend on evolutionary depth. Proteins with many relatives in the training corpus tend to benefit earlier as model size increases.
 
 \begin{center}
-\key{deep}{\textbullet\enspace Toutes les couches}\hspace{9mm}
-\key{clay}{\rule{4.4pt}{4.4pt}\enspace Une couche choisie en validation}\hspace{9mm}
-\key{note}{Hasard (1,87\,\%)}\par\vspace{2pt}
-\begin{tikzpicture}[x=1cm,y=.085cm,line join=round,font=\sffamily\small,text=note]
- \foreach \y in {0,10,20,30,40}{
-   \draw[rulegray,line width=.5pt] (0,\y)--(14,\y);
-   \node[anchor=east,inner sep=3pt] at (0,\y) {\y};}
- \node[rotate=90,font=\sffamily\small] at (-1.12,21) {P@L moyenne (\%)};
- \draw[note,dash pattern=on 3pt off 2pt] (0,\randomScore)--(14,\randomScore);
- \scaleData
-\end{tikzpicture}
-\end{center}
-\vspace{-7pt}
-\legendtext{1}{Précision sur les 100 chaînes de test, selon le nombre de paramètres en millions (échelle logarithmique). Les barres indiquent les intervalles à 95\,\% par rééchantillonnage des chaînes. Les marqueurs sont légèrement décalés pour rester lisibles.}
-
-De 8 à 650~M, la sonde globale passe de 120 à 660 variables. Sa précision progresse de \textbf{13,54 à 38,50\,\%}. Avec 20 variables pour chaque modèle, elle passe encore de \textbf{13,71 à 33,47\,\%}. L’augmentation du nombre de cartes disponibles ne suffit donc pas à expliquer la progression.
-
-Sur les 14\,842 protéines du test issu de trRosetta, Lin et al. rapportent 16, 29, 42 et 50\,\% aux mêmes tailles, à 270\,000 mises à jour \citep{2}. La tendance se retrouve sur CATH. Le filtre de longueur et les poids publics peuvent influer sur les scores, ce qui empêche d’isoler l’effet du corpus.
-
-\newpage
-\topic{EXPÉRIENCE 2 \quad / \quad PROFONDEUR DU TRANSFORMER}
-\heading{Quelles couches révèlent les contacts~?}
-
-Nous ajustons une régression distincte sur les 20 têtes de chaque couche, soit 81 sondes locales en plus des quatre sondes globales. La profondeur relative $\ell/N$ situe la couche $\ell$ dans un réseau de $N$ couches.
-
-Un réseau de 33 couches offre plus de possibilités de sélection qu’un réseau de six couches. Nous limitons donc chaque modèle à six candidates, aux profondeurs les plus proches de $1/6,2/6,\ldots,1$. Nous choisissons celle qui maximise la \pa{} moyenne de validation. \textbf{La validation retient la dernière couche dans les quatre modèles.} Le choix reste identique lorsque nous considérons toutes les couches en validation.
-
-\begin{center}
-\key{blue}{\textbullet\enspace 100 chaînes initiales}\hspace{9mm}
-\key{clay}{\textbf{-- --}\enspace 200 nouvelles chaînes}\hspace{9mm}
-\key{deep}{--\enspace Sonde globale (test initial)}
-\par\vspace{3pt}
-\makebox[\linewidth][c]{\smallplot{\profileA}\hspace{6mm}\smallplot{\profileB}}\par
-\vspace{4pt}
-\makebox[\linewidth][c]{\smallplot{\profileC}\hspace{6mm}\smallplot{\profileD}}\par
-\key{note}{Profondeur relative de la couche}
-\end{center}
-\vspace{-6pt}
-\legendtext{2}{\pa{} moyenne en pourcentage pour chaque couche. Les carrés marquent les choix de validation. La bande bleue donne l’intervalle à 95\,\% de chaque score initial. Les courbes orange utilisent les mêmes coefficients sur 200 autres chaînes. La superposition des courbes témoigne de la stabilité des profils.}
-
-\sub{Les irrégularités persistent sur de nouvelles chaînes}
-Pour distinguer les fluctuations d’échantillonnage des différences entre couches, nous avons ajouté 200 chaînes de la partition de test, sans réentraîner les sondes ni modifier la sélection. Les deux échantillons sont disjoints et peuvent partager des topologies.
-
-À 150~M, la précision chute de 11,81 à 5,70\,\% entre les couches 18 et 19 sur le test initial, puis de 11,98 à 5,69\,\% sur les nouvelles chaînes. À 650~M, la baisse entre les couches 27 et 29 atteint respectivement 5,76 et 6,83 points. La répétition de ces creux suggère que les couches diffèrent réellement par la facilité avec laquelle la sonde lit les contacts.
-
-Ces variations dépendent aussi de la sonde choisie. Les cartes d’attention ne donnent accès qu’à une partie des calculs d’une couche. Ces courbes ne permettent donc pas d’affirmer que le réseau perd, puis retrouve, l’information structurelle.
-
-\newpage
-\topic{DISCUSSION \quad / \quad PORTÉE DES RÉSULTATS}
-\heading{Que gagne-t-on à combiner les couches~?}
-
-À 650~M, la sonde globale gagne \textbf{5,03 points} sur la dernière couche dans le test initial et \textbf{4,78 points} sur les 200 chaînes supplémentaires. Sur l’ensemble des 300 chaînes, elle atteint 38,28\,\%, contre 33,41\,\% pour la dernière couche. Le gain varie selon les structures évaluées.
-
-\sub{La composition du test influence l’écart}
-Une topologie CATH regroupe des domaines protéiques dont les éléments de structure secondaire, comme les hélices et les feuillets, ont une disposition et une connectivité similaires \citep{4}. Deux topologies réunissent 52 des 100 chaînes du test initial. Aucune topologie annotée du test n’apparaît parmi nos chaînes d’entraînement ou de validation.
-
-\begin{center}
-\small\sffamily
-\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.13}
-\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\begin{minipage}{\linewidth}
+\refstepcounter{table}\label{tab:models}
+Table \thetable.\quad ESM-2 architectures and published results at 270,000 updates (Lin, 2024, Tables A.11 and A.13). We use the first four sizes. Width is the hidden dimension per residue.\par
+\centering
+\smallskip
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-\textbf{Test initial, 650~M}&\textbf{Chaînes}&\textbf{Toutes couches}&\textbf{Dernière}&\textbf{Gain}\\
+Parameters & Layers & Heads/layer & Width & Perplexity & Long-range \patl\\
 \midrule
-3.40.30 & 32 & 54,86\,\% & 45,06\,\% & $+9{,}80$ pts\\
-3.10.450 & 20 & 32,34\,\% & 28,16\,\% & $+4{,}18$ pts\\
-Autres topologies & 48 & 30,16\,\% & 27,95\,\% & $+2{,}21$ pts\\
+8M & 6 & 20 & 320 & 10.45 & 16\%\\
+35M & 12 & 20 & 480 & 9.12 & 29\%\\
+150M & 30 & 20 & 640 & 8.00 & 42\%\\
+650M & 33 & 20 & 1,280 & 7.23 & 50\%\\
+\midrule
+3B & 36 & 40 & 2,560 & 6.73 & 53\%\\
+15B & 48 & 40 & 5,120 & 6.37 & 54\%\\
 \bottomrule
 \end{tabular*}
+\end{minipage}
 \end{center}
 
-Pour quantifier l’incertitude, nous calculons sur chaque chaîne la différence entre les deux précisions. Nous tirons 2\,000 fois 100 chaînes avec remise et recalculons la moyenne des différences. L’intervalle à 95\,\% va de \textbf{+3,95 à +6,08 points}.
+\textbf{ESMFold.}\quad The folding head takes a learned combination of hidden states from the frozen 3B model. Its 48-block folding trunk updates residue and pair representations. An equivariant structure module then predicts atomic coordinates. Training uses roughly 325,000 experimental structures from the Protein Data Bank and 12 million AlphaFold2 predictions, with losses on local coordinate errors and inter-residue distances. ESMFold achieves mean TM-scores of 0.83 on CAMEO and 0.68 on CASP14. The authors used it to predict structures for over 617 million metagenomic sequences. Our experiments focus on what ESM-2 learns about contacts before the folding network processes its outputs.
 
-Des chaînes de même topologie peuvent avoir des erreurs similaires. Nous répétons le tirage par groupes entiers de chaînes partageant une topologie. Les 33 étiquettes observées forment 29 groupes car certaines chaînes ont plusieurs domaines. Chaque tirage inclut 29 groupes avec remise. Le groupe de 32 chaînes peut ainsi être absent ou compter plusieurs fois. L’intervalle va alors de \textbf{+1,72 à +7,39 points}. Les sondes et leurs prédictions restent fixes.
+\newpage
+\section{Predicting contacts from attention maps}
 
-\sub{Ce que l’on peut conclure}
-L’avantage de la combinaison dépend des chaînes. À 650~M, sur les 20 chaînes de validation, la sonde globale atteint 23,27\,\% contre 24,03\,\% pour la dernière couche. Nos intervalles décrivent la variabilité liée au test et laissent de côté le choix des 20 chaînes d’entraînement.
+\subsection{Reimplementing the contact predictor}
 
-À nombre de têtes fixé, une couche tardive du grand modèle rend les contacts plus faciles à prédire. Sur les deux échantillons de test, la combinaison des couches du 650~M apporte un gain supplémentaire, compatible avec des informations complémentaires. Quatre tailles de modèles ne suffisent pas à établir un seuil d’émergence.
+We freeze ESM-2 and remove special tokens from its attention maps. Each head yields a matrix $A\in\mathbb R^{L\times L}$ for a chain of length $L$. The entry $A_{ij}$ measures how strongly position $i$ attends to $j$. Since contacts are symmetric and attention is directional, we follow Rao et al.\ (2021) and Lin et al.\ (2023) in symmetrizing each map before applying average product correction (APC),
+\begin{equation}
+ S=A+A^\top,\qquad
+ X_{ij}=S_{ij}-\frac{\left(\sum_k S_{ik}\right)\left(\sum_k S_{kj}\right)}
+                         {\sum_{k,m}S_{km}} .
+\end{equation}
+APC discounts residues that attract attention from many positions. We apply it before selecting pairs and stack the corrected entries from the chosen heads into $x_{ij}$. The label $y_{ij}$ is one if the two C$_\alpha$ atoms are less than 8~\AA{} apart and zero otherwise. Only the logistic regression, or \emph{probe}, sees these labels.
 
-\sub{Utilisation de l’intelligence artificielle}
-Nous avons utilisé ChatGPT et Codex pour préparer le protocole, écrire et tester le code, exécuter les expériences, analyser les résultats, produire les figures et rédiger ce rapport.
+We fit the probe by minimizing the regularized log loss. With $z_{ij}=b+w^\top x_{ij}$, we use
+\begin{equation}
+ p_{ij}=\frac{1}{1+\exp(-z_{ij})},\qquad
+ \min_{w,b}\ \lVert w\rVert_1+|b|+
+ C\sum_{(i,j)\in\mathcal T}\big[\log(1+\exp z_{ij})-y_{ij}z_{ij}\big],
+\end{equation}
+where $\mathcal T$ pools training pairs across chains. The loss penalizes confident errors most heavily. The L1 penalty can set a head's weight to zero. Our solver, \texttt{liblinear}, also penalizes the intercept $b$.
 
-\par\addvspace{6pt}
-{\sffamily\fontsize{9}{11.4}\selectfont\color{note}
-\textbf{\color{ink}Références}\par\vspace{-2pt}
-[1] Lin et al. \href{https://doi.org/10.1126/science.ade2574}{Evolutionary-scale prediction of atomic-level protein structure with a language model}. Science, 2023.\par\vspace{-3pt}
-[2] Z. Lin. \href{https://cs.nyu.edu/media/publications/ZemingLin-phd.pdf}{Predictive and Generative Models of Protein Sequence and Structure}. NYU, 2024, § A.3.2.1 et tab. A.11.\par\vspace{-3pt}
-[3] Rao et al. \href{https://openreview.net/forum?id=fylclEqgvgd}{Transformer protein language models are unsupervised structure learners}. ICLR, 2021.\par\vspace{-3pt}
-[4] \href{https://www.cathdb.info/wiki/doku?id=about:intro}{Classification CATH} et \href{https://huggingface.co/datasets/graph-transformers/CATH4.2/tree/main/cath42}{partitions CATH 4.2}. Identifiants et scores par chaîne dans le dépôt du projet.\par}
+\subsection{Separating model size from probe dimension}
+
+\textbf{Experiment 1.}\quad Following Lin et al., we fit one probe to all $20N$ maps of each $N$-layer model. This gives the regression 120, 240, 600 or 660 features per pair as the model grows.
+
+\textbf{Experiment 2.}\quad We fit 81 separate probes, one per layer, each using just 20 heads. We compare layers at relative depth $\ell/N$, where $\ell$ starts at one. To give every model six candidates, we select the layer with the highest validation precision among those nearest to $kN/6$ for $k=1,\ldots,6$. We repeat selection over all layers as a check.
+
+\subsection{Long-range precision at \texorpdfstring{$L$}{L}}
+
+For each chain $s$, we rank pairs with $j-i\geq24$ by decreasing $p_{ij}$ and retain the top $L_s$ pairs, where $L_s$ is its length. For $K$ test chains, we report
+\begin{equation}
+ \mathrm{P@L}=\frac{1}{K}\sum_{s=1}^{K}\frac{1}{L_s}
+ \sum_{(i,j)\in\mathrm{Top}_{L_s}(s)}y_{ij}.
+\end{equation}
+If 45 of the top 150 pairs in a chain of length 150 are contacts, that chain scores 30\%. Each chain has equal weight. For a random ranking, we average the fraction of contacts among eligible pairs in each chain. Ties at the cutoff receive their expected credit under uniform tie-breaking.
+
+
+\section{Experimental setup}
+
+\textbf{Data.}\quad Lin et al.\ fit their probe on 20 proteins and evaluate on 14,842 others from trRosetta's training set. We keep the 20-chain training budget and sample from the 19,752 chains in the CATH 4.2 split of Ingraham et al.\ (2019), available on Hugging Face. Both provide sequences and experimental coordinates. The CATH split separates chains by topology, the arrangement and connectivity of secondary structure elements. Test folds are absent from probe training.
+
+We retain chains of 80--256 standard residues with at least 90\% of C$_\alpha$ coordinates resolved. We rank identifiers by a seeded hash (seed 42) and exclude duplicate sequences and PDB entries. We count each pair once, skipping missing coordinates without renumbering residues. The initial test chains average 153 residues and 8,658 eligible pairs (Table~\ref{tab:samples}).
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\refstepcounter{table}\label{tab:samples}
+Table \thetable.\quad Chains and eligible pairs per split. We draw two disjoint samples from the 1,120 test chains and apply the same fitted probes to both.\par
+\centering\smallskip
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Split & Available & Used & Min.\ $j-i$ & Valid pairs & Contacts\\
+\midrule
+Training & 18,024 & 20 & 6 & 297,944 & 5,661\\
+Validation & 608 & 20 & 24 & 201,355 & 2,475\\
+Initial test & 1,120 & 100 & 24 & 865,782 & 14,416\\
+Additional test & \textit{same pool} & 200 & 24 & 1,783,567 & 29,161\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+\textbf{Implementation.}\quad We load frozen checkpoints with Hugging Face Transformers. With the original probe weights, our code matches the built-in contact probabilities within $4.2\times10^{-7}$ on one training chain per model. We then fit all 85 probes from scratch with scikit-learn, using $C=0.15$, tolerance $10^{-5}$, at most 500 iterations and no class weighting. We fix $C$ for all sizes. As $C$ controls inverse penalty strength, it may use a different convention from the paper's $\lambda=0.15$.
+
+\textbf{Uncertainty.}\quad We resample the 100 initial test chains with replacement 2,000 times and report percentile 95\% confidence intervals (CIs). We use the same draws across models and layers to estimate paired differences. Probe weights and validation choices remain fixed.
+
+\section{Results}
+
+\subsection{Experiment 1. How does precision scale with model size?}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\firstplot\par
+{\small\plotkey{mainblue}{solid} All layers\qquad \plotkey{rust}{solid} One layer (20 heads)\qquad \plotkey{chance}{densely dotted} Random}\par
+\end{minipage}
+\end{center}
+\vspace{-5pt}
+\refstepcounter{figure}\label{fig:scale}Figure \thefigure.\quad Mean long-range \patl{} on the 100 initial test chains, with 95\% bootstrap CIs. We select the single layer on validation. Markers at a given size are offset for clarity.
+
+The four all-layer probes reach 13.54\%, 22.14\%, 30.64\% and 38.50\% in order of increasing size, well above the 1.87\% random baseline. This reproduces the upward trend in Table~\ref{tab:models}. Our scores are lower on CATH. The choice of proteins differs from trRosetta, and the public checkpoints may have received more training than the models in Table~\ref{tab:models}.
+
+\subsection{Experiment 2. Which layer is most informative, and is it sufficient?}
+
+\textbf{Depth.}\quad The first layer scores near chance (1.98--2.43\%). At 650M, precision reaches 13.03\% at layer 17 and 33.47\% at layer 33 (Figure~\ref{fig:profiles}). Validation selects the last layer at every scale, whether we consider six candidates or every layer. At 150M the last two nearly tie (26.94\% and 27.07\%).
+
+\textbf{Fixed probe size.}\quad With 20 inputs, precision rises by 19.76 points from 8M to 650M (95\% CI 17.38 to 22.26). The 650M final layer outperforms all 150M layers combined (33.47\% vs.\ 30.64\%). More inputs to the regression cannot fully explain the scaling trend.
+
+\textbf{Combining layers.}\quad At 8M, the gain over the final layer is $-0.17$ points (95\% CI $-0.62$ to $+0.25$). The gain rises to 1.27 points at 35M, 3.56 at 150M and 5.03 at 650M (95\% CI 3.95 to 6.08). The 650M gain persists on the 200 additional chains at 4.78 points.
+
+\newpage
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\secondplot\par
+{\small Relative depth $\ell/N$}\par
+{\footnotesize \plotkey{mainblue}{solid} Initial 100\quad \plotkey{rust}{dashed} Additional 200\quad
+ \plotkey{allgreen}{dashed} All layers\quad \plotkey{chance}{densely dotted} Random}\par
+\end{minipage}
+\end{center}
+\vspace{-5pt}
+\refstepcounter{figure}\label{fig:profiles}Figure \thefigure.\quad Single-layer precision by relative depth. Shading gives pointwise 95\% CIs for the initial test. Squares mark validation choices. Horizontal lines use the initial 100 chains.
+
+The dips in Figure~\ref{fig:profiles} recur on 200 additional chains. At 150M, precision falls from 11.81\% to 5.70\% between layers 18 and 19 on the initial test and from 11.98\% to 5.69\% on the additional sample. At 650M, the drop from layer 27 to 29 measures 5.76 and 6.83 points, respectively. These fluctuations are unlikely to be explained solely by the size of the first sample.
+
+
+\section{Discussion and limitations}
+
+A probe with 20 inputs recovers more contacts from the final layer of a larger model. At 650M, earlier layers add predictive value, although the larger probe also fits more coefficients. This comparison cannot tell us how many layers are necessary. Isolating depth would require varying the layer count at matched parameter and training budgets, since ESM-2 models also differ in width.
+
+The test set contains 29 groups of chains linked by shared topologies. Two topologies account for 52 of the 100 chains. At 650M, combining layers gains 9.80 points on the largest group (32 chains), 4.18 on the next (20) and 2.21 on the remaining 48. Resampling whole groups widens the 95\% CI to 1.72--7.39 points. On the 20 validation chains, the final layer alone scores higher (24.03\% vs.\ 23.27\%).
+
+\section*{Use of AI assistants}
+We used ChatGPT and Codex to plan experiments, write and test code, run analyses, plot results and draft this report. Code and results are at \repo.
+
+\section*{References}
+{\small\setlength{\parskip}{2.5pt}
+\bibentry{J. Ingraham, V. K. Garg, R. Barzilay, and T. Jaakkola. \href{https://proceedings.neurips.cc/paper/2019/file/f3a4ff4839c56a5f460c88cce3666a2b-Paper.pdf}{Generative models for graph-based protein design}. \emph{NeurIPS}, 2019. \href{https://huggingface.co/datasets/graph-transformers/CATH4.2}{CATH 4.2 data release on Hugging Face}.}
+\bibentry{Z. Lin. \href{https://cs.nyu.edu/media/publications/ZemingLin-phd.pdf}{\emph{Predictive and Generative Models of Protein Sequence and Structure}}. PhD thesis, New York University, 2024. Appendix A.3.2.1 and Tables A.11 and A.13.}
+\bibentry{Z. Lin, H. Akin, R. Rao, B. Hie, et al. \href{https://doi.org/10.1126/science.ade2574}{Evolutionary-scale prediction of atomic-level protein structure with a language model}. \emph{Science}, 379, 1123--1130, 2023.}
+\bibentry{R. Rao, J. Meier, T. Sercu, S. Ovchinnikov, and A. Rives. \href{https://openreview.net/forum?id=fylclEqgvgd}{Transformer protein language models are unsupervised structure learners}. \emph{ICLR}, 2021.}
+}
 \end{document}
