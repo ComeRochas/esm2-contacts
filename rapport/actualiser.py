@@ -1,7 +1,7 @@
 """Regenerate the report figures from the CATH results and published trRosetta scores.
 
 Use python rapport/actualiser.py from the repository root, then compile the
-standalone .latex file with pdfLaTeX. The interpretation stays under manual review.
+standalone .tex file with pdfLaTeX. The interpretation stays under manual review.
 """
 
 import csv
@@ -94,7 +94,7 @@ def plot_data():
 
 
 if __name__ == "__main__":
-    path = HERE / "rapport.latex"
+    path = HERE / "esm2_report.tex"
     source = path.read_text(encoding="utf-8")
     a = source.index(START)
     b = source.index(END, a) + len(END)

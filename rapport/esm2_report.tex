@@ -151,12 +151,12 @@
 \end{titlepage}
 
 \begin{abstract}
-We revisit \emph{Evolutionary-scale prediction of atomic-level protein structure with a language model} by Zeming Lin, Halil Akin, Roshan Rao, Brian Hie and colleagues (2023). We study how model size and layer depth affect the prediction of long-range residue contacts from ESM-2 attention maps. We freeze four public checkpoints pretrained by masked language modeling, ranging from 8 to 650 million parameters. On 20 CATH chains, we fit one logistic regression per model using all attention heads and 81 further regressions using one layer each. On 100 test chains, mean precision at $L$ rises from 13.54\% to 38.50\% with model size. With just 20 heads per probe, precision still rises from 13.71\% to 33.47\%. At every model size, the final layer outperforms all other layers in mean precision at $L$ on the validation set. At 650M, combining layers adds 5.03 percentage points.
+Lin et al. (2023) showed that structural information emerges in language models trained on protein sequences alone, with larger ESM-2 models yielding more accurate predictions of long-range residue contacts. We reproduce this finding and investigate whether the scaling advantage persists when contact prediction relies on attention maps from a single layer. We freeze four publicly available ESM-2 checkpoints pretrained by masked language modeling, ranging from 8 to 650 million parameters. Using 20 CATH chains, we fit one logistic regression per model using all attention heads as inputs, and a separate regression for each of the 81 layers across the four models. On 100 test chains, mean precision at L (P@L) increases from 13.54\% to 38.50\% with model size. In all four models, the final layer achieves the highest mean P@L among individual layers on the validation set. Using only the 20 attention heads from that layer, test P@L increases from 13.71\% at 8M to 33.47\% at 650M. At 650M, combining attention maps across layers yields an additional 5.03 percentage points, suggesting that intermediate layers provide complementary structural information.
 \end{abstract}
 
 \section{From protein sequences to structure}
 
-When a protein folds, amino acid residues far apart along the chain can become neighbors in space. For two interacting residues, a substitution at one site can constrain which amino acids are compatible at the other. Structure prediction methods often exploit these dependencies by aligning related sequences. Lin et al.\ (2023) ask how much of this information a language model can learn during pretraining, so that prediction requires only one sequence at inference time. Their system, ESMFold, couples a protein language model to a network that predicts three-dimensional coordinates.
+When a protein folds, amino acid residues far apart along the chain can become neighbors in space. For two interacting residues, a substitution at one site can constrain which amino acids are compatible at the other. Structure prediction methods often exploit these dependencies by aligning related sequences. Lin et al.\ (2023) ask whether a language model can learn enough of these dependencies during pretraining to predict protein structure from a single sequence. Their system, ESMFold, couples a protein language model to a network that predicts three-dimensional coordinates.
 
 \textbf{ESM-2.}\quad The first component of ESMFold is a bidirectional Transformer. Each residue is a token. During pretraining, the authors select 15\% of positions in a sequence $s$ and ask the model to recover their original identities from the corrupted input $\widetilde{s}$. For a set $M$ of selected positions, the loss is
 \begin{equation}
@@ -190,12 +190,12 @@ Parameters & Layers & Heads/layer & Width & Perplexity & Long-range \patl\\
 
 \textbf{ESMFold.}\quad The folding head takes a learned combination of hidden states from the frozen 3B model. Its 48-block folding trunk updates residue and pair representations. An equivariant structure module then predicts atomic coordinates. Training uses roughly 325,000 experimental structures from the Protein Data Bank and 12 million AlphaFold2 predictions, with losses on local coordinate errors and inter-residue distances. ESMFold achieves mean TM-scores of 0.83 on CAMEO and 0.68 on CASP14. The authors used it to predict structures for over 617 million metagenomic sequences. Our experiments focus on what ESM-2 learns about contacts before the folding network processes its outputs.
 
-\newpage
+
 \section{Predicting contacts from attention maps}
 
 \subsection{Reimplementing the contact predictor}
 
-We use exactly the same procedure as Lin et al.\ (2023) to predict contacts, as detailed below. We freeze ESM-2 and remove special tokens from its attention maps. Each head yields a matrix $A\in\mathbb R^{L\times L}$ for a chain of length $L$. The entry $A_{ij}$ measures how strongly position $i$ attends to $j$. Since contacts are symmetric and attention is directional, we symmetrize each map and apply average product correction (APC) as in Rao et al.\ (2021),
+Following Lin et al.\ (2023), we fit a logistic regression to ESM-2 attention maps. We freeze ESM-2 and remove special tokens from its attention maps. Each head yields a matrix $A\in\mathbb R^{L\times L}$ for a chain of length $L$. The entry $A_{ij}$ measures how strongly position $i$ attends to $j$. Since contacts are symmetric and attention is directional, we symmetrize each map and apply average product correction (APC) as in Rao et al.\ (2021),
 \begin{equation}
  S=A+A^\top,\qquad
  X_{ij}=S_{ij}-\frac{\left(\sum_k S_{ik}\right)\left(\sum_k S_{kj}\right)}
@@ -229,7 +229,7 @@ If 45 of the top 150 pairs in a chain of length 150 are contacts, that chain sco
 
 \section{Experimental setup}
 
-\textbf{Data.}\quad Lin et al.\ fit their probe on 20 proteins and evaluate on 14,842 others from trRosetta's training set. We keep the 20-chain training budget and sample from the 19,752 chains in the CATH 4.2 split of Ingraham et al.\ (2019), available on Hugging Face. Both provide sequences and experimental coordinates.
+\textbf{Data.}\quad Lin et al.\ fit their probe on 20 proteins and evaluate on 14,842 others from trRosetta's training set. We also train on 20 chains, but draw them from the CATH 4.2 split of Ingraham et al.\ (2019). This dataset, available on Hugging Face, provides sequences and experimental coordinates for 19,752 chains.
 
 We retain chains of 80--256 standard residues with at least 90\% of C$_\alpha$ coordinates resolved. We rank identifiers by a seeded hash (seed 42) and exclude duplicate sequences and PDB entries. We count each pair once, skipping missing coordinates without renumbering residues. The 100 test chains average 153 residues and 8,658 eligible pairs (Table~\ref{tab:samples}).
 
@@ -250,7 +250,7 @@ Test & 1,120 & 100 & 24 & 865,782 & 14,416\\
 \end{minipage}
 \end{center}
 
-\textbf{Implementation.}\quad We load frozen checkpoints with Hugging Face Transformers. With the original probe weights, our code matches the built-in contact probabilities within $4.2\times10^{-7}$ on one training chain per model. We then fit all 85 probes from scratch with scikit-learn, using $C=0.15$, tolerance $10^{-5}$, at most 500 iterations and no class weighting. We fix $C$ for all sizes. As $C$ controls inverse penalty strength, it may use a different convention from the paper's $\lambda=0.15$.
+\textbf{Implementation.}\quad We load frozen checkpoints with Hugging Face Transformers. With the original probe weights, our code matches the built-in contact probabilities within $4.2\times10^{-7}$ on one training chain per model. We then fit all 85 probes from scratch with scikit-learn, using $C=0.15$, tolerance $10^{-5}$, at most 500 iterations and no class weighting. We keep $C$ fixed across models. In scikit-learn, increasing $C$ weakens regularization. It is unclear whether $C = 0.15$ gives the same penalty as $\lambda = 0.15$ in Lin et al.\ (2023).
 
 \textbf{Uncertainty.}\quad We resample the 100 test chains with replacement 2,000 times and report percentile 95\% confidence intervals (CIs). We use the same draws across models and layers to estimate paired differences. Probe weights and validation choices remain fixed.
 
@@ -271,17 +271,15 @@ Test & 1,120 & 100 & 24 & 865,782 & 14,416\\
 \vspace{-5pt}
 \refstepcounter{figure}\label{fig:scale}Figure \thefigure.\quad Long-range \patl{} by model size. Circles and squares show our means and 95\% bootstrap CIs on 100 CATH test chains. Diamonds show the published all-layer scores on trRosetta after 270,000 updates (Table~\ref{tab:models}). We offset markers at each size for clarity.
 
-On CATH, the all-layer probes reach 13.54\%, 22.14\%, 30.64\% and 38.50\% in order of increasing size, well above the 1.87\% random baseline. We reproduce the upward trend reported by Lin et al.\ but obtain lower scores at every scale. The two evaluations use different proteins, and the public checkpoints may differ in training duration from those in Table~\ref{tab:models}.
+With all layers, mean \patl{} on CATH rises by about eight percentage points at each step in model size (13.54\%, 22.14\%, 30.64\% and 38.50\%). A random ranking gives 1.87\%. We reproduce the upward trend reported by Lin et al.\ but obtain lower scores at every scale. The two evaluations use different proteins, and the public checkpoints may differ in training duration from those in Table~\ref{tab:models}.
 
 \subsection{Experiment 2. Which layer is most informative, and is it sufficient?}
 
-\textbf{Depth.}\quad The first layer scores near chance (1.98--2.43\%). At 650M, precision reaches 13.03\% at layer 17 and 33.47\% at layer 33 (Figure~\ref{fig:profiles}). The final layer ranks first on the validation set for all four models. At 150M the last two nearly tie (26.94\% and 27.07\%).
+\textbf{Depth.}\quad The first layer scores near chance (1.98--2.43\%). At 650M, precision reaches 13.03\% at layer 17 and 33.47\% at layer 33 (Figure~\ref{fig:profiles}). The final layer ranks first on the validation set for all four models. On the test set, layers 29 and 30 of the 150M model are nearly tied, with \patl{} scores of 26.94\% and 27.07\%, respectively.
 
 \textbf{Fixed probe size.}\quad With 20 inputs, precision rises by 19.76 points from 8M to 650M (95\% CI 17.38 to 22.26). The 650M final layer outperforms all 150M layers combined (33.47\% vs.\ 30.64\%). More inputs to the regression cannot fully explain the scaling trend.
 
-\textbf{Combining layers.}\quad At 8M, the gain over the final layer is $-0.17$ points (95\% CI $-0.62$ to $+0.25$). The gain rises to 1.27 points at 35M, 3.56 at 150M and 5.03 at 650M (95\% CI 3.95 to 6.08).
-
-\newpage
+\textbf{Combining layers.}\quad At 8M, the all-layer probe scores 0.17 percentage points below the final-layer probe (95\% CI for the difference, $-0.62$ to $+0.25$). Using all layers improves precision by 1.27 points at 35M, 3.56 at 150M and 5.03 at 650M (95\% CI 3.95 to 6.08).
 
 \begin{center}
 \begin{minipage}{\linewidth}
@@ -295,7 +293,7 @@ On CATH, the all-layer probes reach 13.54\%, 22.14\%, 30.64\% and 38.50\% in ord
 \vspace{-5pt}
 \refstepcounter{figure}\label{fig:profiles}Figure \thefigure.\quad Single-layer \patl{} by relative depth on 100 test chains. Shading shows pointwise 95\% CIs. Squares mark the best layer on the validation set for each model.
 
-On 200 additional CATH test chains, the same probes reproduce the dips in Figure~\ref{fig:profiles}. At 150M, precision falls from 11.81\% to 5.70\% between layers 18 and 19 on the first sample and from 11.98\% to 5.69\% on the second. At 650M, the drop from layer 27 to 29 is 5.76 and 6.83 points, respectively. These fluctuations are unlikely to be explained solely by the size of the first sample.
+To check whether the dips in Figure~\ref{fig:profiles} were specific to the original 100 chains, we evaluated the same probes on 200 additional CATH test chains. At 150M, precision falls from 11.81\% to 5.70\% between layers 18 and 19 on the first sample and from 11.98\% to 5.69\% on the second. At 650M, the drop from layer 27 to 29 is 5.76 and 6.83 points, respectively. These fluctuations are unlikely to be explained solely by the size of the first sample.
 
 
 \section{Discussion and limitations}

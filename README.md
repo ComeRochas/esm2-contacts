@@ -2,7 +2,7 @@
 
 **Projet LLM, M2 IASD.** Deux expériences sur les cartes d’attention de quatre modèles ESM-2 gelés. L’expérience 1 reprend la méthode de lecture des contacts de Lin et al. L’expérience 2 mesure ce qu’une couche permet de prédire avec exactement 20 variables. Le dépôt inclut les 140 chaînes initiales, les régressions ajustées et les résultats sur les 100 chaînes de test puis sur 200 autres chaînes. Les poids ESM-2 sont téléchargés automatiquement au premier usage.
 
-[Rapport PDF](rapport/rapport.pdf) · [LaTeX](rapport/rapport.latex) · [Résultats et figures](reference/README.md) · [Méthode](METHOD.md) · [Notebook](notebooks/ESM2_colab.ipynb) · [Article](https://doi.org/10.1126/science.ade2574)
+[Rapport PDF](rapport/esm2_report.pdf) · [LaTeX](rapport/esm2_report.tex) · [Slides](rapport/esm2_slides.pdf) · [Résultats et figures](reference/README.md) · [Méthode](METHOD.md) · [Notebook](notebooks/ESM2_colab.ipynb) · [Article](https://doi.org/10.1126/science.ade2574)
 
 Sur le test initial, la précision à longue portée passe de **13,54 % à 38,50 %** entre 8 et 650 M de paramètres. À nombre de variables fixé, elle progresse de **13,71 % à 33,47 %**. Les profils irréguliers des couches se retrouvent sur les 200 chaînes supplémentaires.
 
@@ -103,12 +103,12 @@ python -m evaluation.robustness --extra runs/extension --out runs/recomputed
 
 ## Rapport
 
-Le [rapport en anglais](rapport/rapport.pdf) fait cinq pages, couverture et références comprises. Le [fichier LaTeX autonome](rapport/rapport.latex) contient les données des deux figures vectorielles. Pour le compiler, utiliser pdfLaTeX avec une installation TeX Live comprenant TikZ, les polices Times (PSNFSS) et microtype. La seconde passe résout les renvois aux figures et aux tableaux.
+Le [rapport en anglais](rapport/esm2_report.pdf) fait six pages, couverture et références comprises. Le [fichier LaTeX autonome](rapport/esm2_report.tex) contient les données des deux figures vectorielles. Pour le compiler, utiliser pdfLaTeX avec une installation TeX Live comprenant TikZ, les polices Times (PSNFSS) et microtype. La seconde passe résout les renvois aux figures et aux tableaux.
 
 ```bash
 cd rapport
-pdflatex rapport.latex
-pdflatex rapport.latex
+pdflatex esm2_report.tex
+pdflatex esm2_report.tex
 ```
 
 La commande facultative `python rapport/actualiser.py`, lancée depuis la racine avec Python 3.10 ou plus récent, régénère les coordonnées des graphiques dans le source à partir des CSV de référence. Elle conserve le texte du rapport.
